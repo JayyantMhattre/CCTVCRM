@@ -95,4 +95,16 @@ export const amcContractsApi = {
   submitRenewalRequest: async (contractId: string, message?: string | null): Promise<void> => {
     await apiClient.post(ENDPOINTS.cctv.contracts.renewalRequest(contractId), { message: message ?? null });
   },
+
+  create: async (body: {
+    siteId: string;
+    customerId: string;
+    planVersionId: string;
+    startDate: string;
+    endDate: string;
+    price: number;
+  }): Promise<AmcContractDetail> => {
+    const res = await apiClient.post<Record<string, unknown>>(ENDPOINTS.cctv.contracts.list, body);
+    return mapContractDetail(res.data);
+  },
 };

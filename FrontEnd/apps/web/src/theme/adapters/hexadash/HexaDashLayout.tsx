@@ -37,11 +37,7 @@ export function HexaDashLayout({ user, onLogout, appName, navGroups }: PlatformL
     () => typeof window !== 'undefined' && window.innerWidth <= TABLET_BREAKPOINT,
   );
 
-  const [darkMode, setDarkMode] = useState<boolean>(
-    () =>
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-color-scheme: dark)').matches,
-  );
+  const [darkMode, setDarkMode] = useState<boolean>(false);
 
   // Close the mobile sidebar on route change.
   useEffect(() => {
@@ -58,6 +54,10 @@ export function HexaDashLayout({ user, onLogout, appName, navGroups }: PlatformL
       'data-coreui-theme',
       darkMode ? 'dark' : 'light',
     );
+
+    return () => {
+      document.documentElement.setAttribute('data-coreui-theme', 'light');
+    };
   }, [darkMode]);
 
   const sidebarClasses = [

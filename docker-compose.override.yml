@@ -14,10 +14,16 @@ services:
     build:
       target: development
     environment:
-      VITE_API_BASE_URL: http://ashraak-api:8080
+      VITE_API_BASE_URL: ""
+      VITE_API_PORT: "8080"
+      API_PROXY_TARGET: http://ashraak-api:8080
       VITE_APP_NAME: Ashraak (Local Dev)
+      VITE_THEME: hexadash
     volumes:
       # Hot-reload: mount source while node_modules stay in the image layer.
       - ./FrontEnd/apps/web/src:/app/apps/web/src:delegated
       - ./FrontEnd/apps/web/index.html:/app/apps/web/index.html:delegated
       - ./FrontEnd/apps/web/vite.config.ts:/app/apps/web/vite.config.ts:delegated
+      # Keep container node_modules isolated from the host (avoids duplicate React).
+      - /app/node_modules
+      - /app/apps/web/node_modules

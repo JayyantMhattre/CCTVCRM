@@ -15,20 +15,28 @@ export default defineConfig({
       // Example: import { useAuth } from '@/shared/hooks/useAuth'
       '@': path.resolve(__dirname, './src'),
     },
+    // Prevent duplicate React copies (breaks react-router hooks in Docker + pnpm).
+    dedupe: ['react', 'react-dom', 'react-router', 'react-router-dom'],
+  },
+
+  optimizeDeps: {
+    include: ['react', 'react-dom', 'react-router-dom', 'react/jsx-runtime'],
   },
 
   server: {
     port: 3000,
+    host: '0.0.0.0',
+    allowedHosts: ['localhost', '127.0.0.1', '.localhost'],
     // Proxy API calls to the .NET backend during development.
     // This avoids CORS issues without changing browser origin.
     proxy: {
       '/api': {
-        target: process.env.VITE_API_BASE_URL ?? 'http://localhost:5000',
+        target: process.env.API_PROXY_TARGET ?? 'http://localhost:8080',
         changeOrigin: true,
       },
       '/connect': {
         // OpenIddict token endpoint lives at /connect/token (not under /api/).
-        target: process.env.VITE_API_BASE_URL ?? 'http://localhost:5000',
+        target: process.env.API_PROXY_TARGET ?? 'http://localhost:8080',
         changeOrigin: true,
       },
     },

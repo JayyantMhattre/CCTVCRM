@@ -82,6 +82,30 @@ try
     //   • JWT Bearer security scheme (lock icon in Scalar UI)
     builder.Services.AddOpenApiDocs();
 
+    // ─── CORS (development — browser calls API on host port 8080 directly) ───
+    builder.Services.AddCors(options =>
+    {
+        options.AddDefaultPolicy(policy =>
+            policy.SetIsOriginAllowed(origin =>
+                {
+                    if (string.IsNullOrWhiteSpace(origin))
+                    {
+                        return false;
+                    }
+
+                    if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri))
+                    {
+                        return false;
+                    }
+
+                    return uri.Port == 3000
+                        && uri.Host is "localhost" or "127.0.0.1" or "::1";
+                })
+                .AllowAnyHeader()
+                .AllowAnyMethod()
+                .AllowCredentials());
+    });
+
     // ─── Exception Handling ───────────────────────────────────────────────────
     // RFC 7807 ProblemDetails for all 4xx/5xx responses.
     // GlobalExceptionHandler converts unhandled exceptions to HTTP 500.
@@ -97,12 +121,9 @@ try
     });
 
     // ─── Authentication & Authorisation ──────────────────────────────────────
-    // AddAuthentication() without arguments defers to per-module scheme
-    // registration (OpenIddict in Auth module, Google/Microsoft in Auth module).
+    // OpenIddict validation + SSO schemes are registered in AuthModule.
     // Policies are centrally declared here so all modules can reference them
     // by name without knowing each other's internal role strings.
-    builder.Services.AddAuthentication();
-
     builder.Services.AddAuthorization(options =>
     {
         // Requires "Admin" role — used by Audit endpoints.
@@ -180,6 +201,10 @@ try
     app.UseExceptionHandler();
     app.UseCorrelationMiddleware();
     app.UseSerilogRequestLogging();
+
+    if (app.Environment.IsDevelopment())
+        app.UseCors();
+
     app.UseRateLimitingMiddleware();
 
     app.UseAuthentication();

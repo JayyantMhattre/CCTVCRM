@@ -3,6 +3,7 @@ using Ashraak.Api.Infrastructure;
 using Ashraak.Api.Middleware;
 using Ashraak.Api.Options;
 using Ashraak.SharedKernel.Contracts.FeatureFlags.Interfaces;
+using Ashraak.SharedKernel.Interfaces;
 using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -20,6 +21,8 @@ internal static class HostPlatformExtensions
     {
         services.Configure<RateLimitingOptions>(configuration.GetSection(RateLimitingOptions.SectionName));
         services.Configure<FeatureFlagOptions>(configuration.GetSection(FeatureFlagOptions.SectionName));
+        services.Configure<DeploymentOptions>(configuration.GetSection(DeploymentOptions.SectionName));
+        services.AddSingleton<IDeploymentTenantResolver, DeploymentTenantResolver>();
         services.AddSingleton<IFeatureFlagService, ConfigFeatureFlagService>();
         return services;
     }

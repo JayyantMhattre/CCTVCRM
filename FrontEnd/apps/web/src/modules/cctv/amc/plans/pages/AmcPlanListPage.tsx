@@ -46,7 +46,11 @@ export default function AmcPlanListPage() {
 
   return (
     <div>
-      <PageHeader title="AMC Plans" subtitle={`${data?.totalCount ?? 0} plan${(data?.totalCount ?? 0) !== 1 ? 's' : ''}`} />
+      <PageHeader title="AMC Plans" subtitle={`${data?.totalCount ?? 0} plan${(data?.totalCount ?? 0) !== 1 ? 's' : ''}`}>
+        <Link to={ROUTES.cctv.admin.amcPlanCreate} className="btn btn-primary btn-sm">
+          New plan
+        </Link>
+      </PageHeader>
 
       <div className="card border-0 shadow-sm mb-3">
         <div className="card-body d-flex flex-wrap gap-2">
@@ -72,7 +76,14 @@ export default function AmcPlanListPage() {
       </div>
 
       {items.length === 0 ? (
-        <div className="card border-0 shadow-sm"><div className="card-body"><EmptyState title="No AMC plans" description="Create a plan to get started." /></div></div>
+        <div className="card border-0 shadow-sm">
+          <div className="card-body">
+            <EmptyState title="No AMC plans" description="Create a plan to get started." />
+            <Link to={ROUTES.cctv.admin.amcPlanCreate} className="btn btn-primary btn-sm mt-3">
+              New plan
+            </Link>
+          </div>
+        </div>
       ) : (
         <div className="card border-0 shadow-sm">
           <div className="table-responsive">

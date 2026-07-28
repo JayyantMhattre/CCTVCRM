@@ -1,3 +1,4 @@
+using Ashraak.Auth.Application.Abstractions;
 using Ashraak.Auth.Application.Commands.Invitations;
 using Ashraak.Auth.Application.Commands.Mfa;
 using Ashraak.Auth.Application.Commands.PasswordReset;
@@ -11,6 +12,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 
 namespace Ashraak.Auth.Api.Endpoints;
+
+using AuthTenantResolution = Ashraak.Auth.Api.AuthTenantResolution;
 
 internal static class AuthExtendedEndpoints
 {
@@ -190,10 +193,22 @@ internal static class AuthExtendedEndpoints
     private static async Task<IResult> RequestPasswordResetOtp(
         [FromBody] RequestPasswordResetOtpRequest request,
         ISender sender,
+        HttpContext context,
+        IDeploymentTenantResolver deploymentTenantResolver,
         CancellationToken cancellationToken)
     {
+        if (!AuthTenantResolution.TryResolve(
+                context,
+                deploymentTenantResolver,
+                request.TenantId,
+                out var tenantId,
+                out var tenantError))
+        {
+            return tenantError!;
+        }
+
         var result = await sender.Send(
-            new RequestPasswordResetOtpCommand(request.TenantId, request.Email, request.PhoneNumber),
+            new RequestPasswordResetOtpCommand(tenantId, request.Email, request.PhoneNumber),
             cancellationToken);
 
         return result.IsFailure
@@ -204,10 +219,22 @@ internal static class AuthExtendedEndpoints
     private static async Task<IResult> VerifyPasswordResetOtp(
         [FromBody] VerifyPasswordResetOtpRequest request,
         ISender sender,
+        HttpContext context,
+        IDeploymentTenantResolver deploymentTenantResolver,
         CancellationToken cancellationToken)
     {
+        if (!AuthTenantResolution.TryResolve(
+                context,
+                deploymentTenantResolver,
+                request.TenantId,
+                out var tenantId,
+                out var tenantError))
+        {
+            return tenantError!;
+        }
+
         var result = await sender.Send(
-            new VerifyPasswordResetOtpCommand(request.TenantId, request.Email, request.OtpCode),
+            new VerifyPasswordResetOtpCommand(tenantId, request.Email, request.OtpCode),
             cancellationToken);
 
         return result.IsFailure
@@ -253,7 +280,7 @@ internal static class AuthExtendedEndpoints
         ICurrentUser currentUser,
         IUserSessionRepository sessions,
         IAuthUserRepository users,
-        IUnitOfWork unitOfWork,
+        IAuthUnitOfWork unitOfWork,
         CancellationToken cancellationToken)
     {
         var session = await sessions.GetByIdAsync(sessionId, cancellationToken);
@@ -277,7 +304,7 @@ internal static class AuthExtendedEndpoints
         ICurrentUser currentUser,
         IUserSessionRepository sessionRepository,
         IAuthUserRepository users,
-        IUnitOfWork unitOfWork,
+        IAuthUnitOfWork unitOfWork,
         CancellationToken cancellationToken)
     {
         var active = await sessionRepository.GetActiveByUserAsync(
@@ -307,8 +334,8 @@ public sealed record AcceptInvitationRequest(string Token, string? Password, str
 public sealed record ConfirmMfaEnrollRequest(string Secret, string Code);
 public sealed record DisableMfaRequest(string Code);
 public sealed record VerifyMfaChallengeRequest(string ChallengeId, string Code);
-public sealed record RequestPasswordResetOtpRequest(Guid TenantId, string Email, string? PhoneNumber);
-public sealed record VerifyPasswordResetOtpRequest(Guid TenantId, string Email, string OtpCode);
+public sealed record RequestPasswordResetOtpRequest(Guid? TenantId, string Email, string? PhoneNumber);
+public sealed record VerifyPasswordResetOtpRequest(Guid? TenantId, string Email, string OtpCode);
 public sealed record ConfirmPasswordResetRequest(string ChallengeId, string NewPassword);
 public sealed record SessionDto(
     Guid Id,

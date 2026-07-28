@@ -11,6 +11,7 @@ import { Fragment } from 'react';
 import { NavLink } from 'react-router-dom';
 import { CIcon } from '@coreui/icons-react';
 import type { NavigationItem, PlatformNavProps } from '@/theme/contracts';
+import { getRenderableNavGroups } from '@/platform-ui/navigation/renderableNavGroups';
 import { HEXADASH_NAV_ICONS } from './navIcons';
 
 function NavLeaf({ item }: { item: NavigationItem }) {
@@ -41,25 +42,21 @@ function NavLeaf({ item }: { item: NavigationItem }) {
 }
 
 export function HexaDashNav({ groups, ariaLabel = 'Main navigation' }: PlatformNavProps) {
+  const visibleGroups = getRenderableNavGroups(groups);
+
   return (
     <ul className="hexadash-nav" aria-label={ariaLabel}>
-      {groups.map((group, index) => (
+      {visibleGroups.map((group) => (
         <Fragment key={group.id}>
-          {group.visible && group.title ? (
+          {group.title ? (
             <li className="hexadash-nav-title" aria-hidden="true">
               {group.title}
             </li>
           ) : null}
 
-          {group.visible
-            ? group.items
-                .filter((item) => item.visible)
-                .map((item) => <NavLeaf key={item.id} item={item} />)
-            : null}
-
-          {index < groups.length - 1 ? (
-            <li className="hexadash-nav-divider" role="separator" />
-          ) : null}
+          {group.items.map((item) => (
+            <NavLeaf key={item.id} item={item} />
+          ))}
         </Fragment>
       ))}
     </ul>

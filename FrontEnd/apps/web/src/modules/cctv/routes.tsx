@@ -14,31 +14,45 @@ import { CctvAdminRouteGuard } from './guards/CctvAdminRouteGuard';
 
 const LeadListPage = lazy(() => import('./leads/pages/LeadListPage'));
 
+const LeadCreatePage = lazy(() => import('./leads/pages/LeadCreatePage'));
+
 const LeadDetailPage = lazy(() => import('./leads/pages/LeadDetailPage'));
 
 const CustomerListPage = lazy(() => import('./customers/pages/CustomerListPage'));
+
+const CustomerCreatePage = lazy(() => import('./customers/pages/CustomerCreatePage'));
 
 const CustomerDetailPage = lazy(() => import('./customers/pages/CustomerDetailPage'));
 
 const SiteListPage = lazy(() => import('./sites/pages/SiteListPage'));
 
+const SiteCreatePage = lazy(() => import('./sites/pages/SiteCreatePage'));
+
 const SiteDetailPage = lazy(() => import('./sites/pages/SiteDetailPage'));
 
 const AmcPlanListPage = lazy(() => import('./amc/plans/pages/AmcPlanListPage'));
+
+const AmcPlanCreatePage = lazy(() => import('./amc/plans/pages/AmcPlanCreatePage'));
 
 const AmcPlanDetailPage = lazy(() => import('./amc/plans/pages/AmcPlanDetailPage'));
 
 const AmcContractListPage = lazy(() => import('./amc/contracts/pages/AmcContractListPage'));
 
+const AmcContractCreatePage = lazy(() => import('./amc/contracts/pages/AmcContractCreatePage'));
+
 const AmcContractDetailPage = lazy(() => import('./amc/contracts/pages/AmcContractDetailPage'));
 
 const ScheduleListPage = lazy(() => import('./schedules/pages/ScheduleListPage'));
+
+const ScheduleCreatePage = lazy(() => import('./schedules/pages/ScheduleCreatePage'));
 
 const VisitListPage = lazy(() => import('./visits/pages/VisitListPage'));
 
 const VisitDetailPage = lazy(() => import('./visits/pages/VisitDetailPage'));
 
 const TicketListPage = lazy(() => import('./tickets/pages/TicketListPage'));
+
+const TicketCreatePage = lazy(() => import('./tickets/pages/TicketCreatePage'));
 
 const TicketDetailPage = lazy(() => import('./tickets/pages/TicketDetailPage'));
 
@@ -114,31 +128,45 @@ export const cctvAdminRoutes: RouteObject[] = [
 
       { path: ROUTES.cctv.admin.leads, element: leadPage(<LeadListPage />) },
 
+      { path: ROUTES.cctv.admin.leadCreate, element: leadPage(<LeadCreatePage />) },
+
       { path: ROUTES.cctv.admin.leadDetail, element: leadPage(<LeadDetailPage />) },
 
       { path: ROUTES.cctv.admin.customers, element: leadPage(<CustomerListPage />) },
+
+      { path: ROUTES.cctv.admin.customerCreate, element: leadPage(<CustomerCreatePage />) },
 
       { path: ROUTES.cctv.admin.customerDetail, element: leadPage(<CustomerDetailPage />) },
 
       { path: ROUTES.cctv.admin.sites, element: leadPage(<SiteListPage />) },
 
+      { path: ROUTES.cctv.admin.siteCreate, element: leadPage(<SiteCreatePage />) },
+
       { path: ROUTES.cctv.admin.siteDetail, element: leadPage(<SiteDetailPage />) },
 
       { path: ROUTES.cctv.admin.amcPlans, element: leadPage(<AmcPlanListPage />) },
+
+      { path: ROUTES.cctv.admin.amcPlanCreate, element: leadPage(<AmcPlanCreatePage />) },
 
       { path: ROUTES.cctv.admin.amcPlanDetail, element: leadPage(<AmcPlanDetailPage />) },
 
       { path: ROUTES.cctv.admin.amcContracts, element: leadPage(<AmcContractListPage />) },
 
+      { path: ROUTES.cctv.admin.amcContractCreate, element: leadPage(<AmcContractCreatePage />) },
+
       { path: ROUTES.cctv.admin.amcContractDetail, element: leadPage(<AmcContractDetailPage />) },
 
       { path: ROUTES.cctv.admin.schedules, element: leadPage(<ScheduleListPage />) },
+
+      { path: ROUTES.cctv.admin.scheduleCreate, element: leadPage(<ScheduleCreatePage />) },
 
       { path: ROUTES.cctv.admin.visits, element: leadPage(<VisitListPage />) },
 
       { path: ROUTES.cctv.admin.visitDetail, element: leadPage(<VisitDetailPage />) },
 
       { path: ROUTES.cctv.admin.tickets, element: leadPage(<TicketListPage />) },
+
+      { path: ROUTES.cctv.admin.ticketCreate, element: leadPage(<TicketCreatePage />) },
 
       { path: ROUTES.cctv.admin.ticketDetail, element: leadPage(<TicketDetailPage />) },
 

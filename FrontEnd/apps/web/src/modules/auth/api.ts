@@ -23,7 +23,6 @@ export const authApi = {
       grant_type: 'password',
       username: data.email,
       password: data.password,
-      tenant_id: data.tenantId,
     });
 
     const response = await apiClient.post<TokenResponse>(
@@ -51,5 +50,17 @@ export const authApi = {
 
   revokeAllSessions: async (): Promise<void> => {
     await apiClient.post(`${AUTH}/sessions/revoke-all`);
+  },
+
+  createInvitation: async (body: {
+    email: string;
+    role?: string;
+    expiryDays?: number;
+  }): Promise<{ invitationId: string; token: string }> => {
+    const res = await apiClient.post<{ invitationId: string; token: string }>(
+      `${AUTH}/invitations`,
+      body,
+    );
+    return res.data;
   },
 };

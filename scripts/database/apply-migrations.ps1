@@ -18,26 +18,34 @@ $BackendRoot = Join-Path $PSScriptRoot "..\..\BackEnd"
 $StartupProject = Join-Path $BackendRoot "src\Host\Ashraak.Api\Ashraak.Api.csproj"
 
 $MigrationProjects = @(
-    "src\Modules\Cctv\Lead\Ashraak.Cctv.Lead.Infrastructure\Ashraak.Cctv.Lead.Infrastructure.csproj",
-    "src\Modules\Cctv\Customer\Ashraak.Cctv.Customer.Infrastructure\Ashraak.Cctv.Customer.Infrastructure.csproj",
-    "src\Modules\Cctv\Amc\Ashraak.Cctv.Amc.Infrastructure\Ashraak.Cctv.Amc.Infrastructure.csproj",
-    "src\Modules\Cctv\Service\Ashraak.Cctv.Service.Infrastructure\Ashraak.Cctv.Service.Infrastructure.csproj",
-    "src\Modules\Cctv\Engineer\Ashraak.Cctv.Engineer.Infrastructure\Ashraak.Cctv.Engineer.Infrastructure.csproj",
-    "src\Modules\Cctv\Ticket\Ashraak.Cctv.Ticket.Infrastructure\Ashraak.Cctv.Ticket.Infrastructure.csproj",
-    "src\Modules\Cctv\Invoice\Ashraak.Cctv.Invoice.Infrastructure\Ashraak.Cctv.Invoice.Infrastructure.csproj"
+    @{ Project = "src\Modules\Tenant\Ashraak.Tenant.Infrastructure\Ashraak.Tenant.Infrastructure.csproj"; SearchPath = "tenant" },
+    @{ Project = "src\Modules\Auth\Ashraak.Auth.Infrastructure\Ashraak.Auth.Infrastructure.csproj"; SearchPath = "auth" },
+    @{ Project = "src\Modules\Users\Ashraak.Users.Infrastructure\Ashraak.Users.Infrastructure.csproj"; SearchPath = "users" },
+    @{ Project = "src\Modules\Cctv\Lead\Ashraak.Cctv.Lead.Infrastructure\Ashraak.Cctv.Lead.Infrastructure.csproj"; SearchPath = "cctv_lead" },
+    @{ Project = "src\Modules\Cctv\Customer\Ashraak.Cctv.Customer.Infrastructure\Ashraak.Cctv.Customer.Infrastructure.csproj"; SearchPath = "cctv_customer" },
+    @{ Project = "src\Modules\Cctv\Amc\Ashraak.Cctv.Amc.Infrastructure\Ashraak.Cctv.Amc.Infrastructure.csproj"; SearchPath = "cctv_amc" },
+    @{ Project = "src\Modules\Cctv\Service\Ashraak.Cctv.Service.Infrastructure\Ashraak.Cctv.Service.Infrastructure.csproj"; SearchPath = "cctv_service" },
+    @{ Project = "src\Modules\Cctv\Engineer\Ashraak.Cctv.Engineer.Infrastructure\Ashraak.Cctv.Engineer.Infrastructure.csproj"; SearchPath = "cctv_engineer" },
+    @{ Project = "src\Modules\Cctv\Ticket\Ashraak.Cctv.Ticket.Infrastructure\Ashraak.Cctv.Ticket.Infrastructure.csproj"; SearchPath = "cctv_ticket" },
+    @{ Project = "src\Modules\Cctv\Invoice\Ashraak.Cctv.Invoice.Infrastructure\Ashraak.Cctv.Invoice.Infrastructure.csproj"; SearchPath = "cctv_invoice" }
 )
 
 Push-Location $BackendRoot
 try {
-    foreach ($project in $MigrationProjects) {
-        $projectPath = Join-Path $BackendRoot $project
-        Write-Host "Applying migrations: $project" -ForegroundColor Cyan
+    foreach ($entry in $MigrationProjects) {
+        $projectPath = Join-Path $BackendRoot $entry.Project
+        $moduleConnection = if ($entry.SearchPath) {
+            "$ConnectionString;Search Path=$($entry.SearchPath)"
+        } else {
+            $ConnectionString
+        }
+        Write-Host "Applying migrations: $($entry.Project)" -ForegroundColor Cyan
         dotnet ef database update `
             --project $projectPath `
             --startup-project $StartupProject `
-            --connection $ConnectionString
+            --connection $moduleConnection
         if ($LASTEXITCODE -ne 0) {
-            throw "Migration failed for $project"
+            throw "Migration failed for $($entry.Project)"
         }
     }
     Write-Host "All migrations applied successfully." -ForegroundColor Green

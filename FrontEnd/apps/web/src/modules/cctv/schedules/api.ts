@@ -69,4 +69,14 @@ export const schedulesApi = {
     const res = await apiClient.get<Record<string, unknown>>(ENDPOINTS.cctv.schedules.byId(id));
     return mapScheduleDetail(res.data);
   },
+
+  create: async (body: {
+    contractTermId: string;
+    siteId: string;
+    scheduledDate: string;
+    notes?: string | null;
+  }): Promise<ScheduleDetail> => {
+    const res = await apiClient.post<Record<string, unknown>>(ENDPOINTS.cctv.schedules.list, body);
+    return mapScheduleDetail(res.data);
+  },
 };

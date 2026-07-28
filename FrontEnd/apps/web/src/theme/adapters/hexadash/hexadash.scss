@@ -32,6 +32,7 @@ $hd-breakpoint-tablet: 1200px;
     flex-shrink: 0;
     background: var(--hd-sider-bg);
     border-right: 1px solid var(--hd-border-light);
+    box-shadow: 2px 0 18px rgba(146, 153, 184, 0.06);
     display: flex;
     flex-direction: column;
     position: fixed;
@@ -57,18 +58,24 @@ $hd-breakpoint-tablet: 1200px;
     height: var(--hd-header-height);
     display: flex;
     align-items: center;
-    gap: var(--hd-space-sm);
-    padding: 0 var(--hd-space-lg);
+    gap: 0.65rem;
+    padding: 0 1.1rem;
     border-bottom: 1px solid var(--hd-border-light);
     color: var(--hd-heading-color);
     font-weight: 700;
+    font-size: 1.15rem;
     text-decoration: none;
+
+    .hexadash-avatar-sm {
+      background: var(--hd-menu-active-gradient);
+      box-shadow: var(--hd-menu-active-shadow);
+    }
   }
 
   .hexadash-sidebar-body {
     flex: 1 1 auto;
     overflow-y: auto;
-    padding: var(--hd-space-md) 0;
+    padding: 0.75rem 0.65rem 1rem;
   }
 
   .hexadash-sidebar-footer {
@@ -128,7 +135,7 @@ $hd-breakpoint-tablet: 1200px;
     z-index: 1040;
   }
 
-  // ── Navigation ───────────────────────────────────────────────────────────
+  // ── Navigation (NiceAdmin / FreeDash admin style) ─────────────────────────
   .hexadash-nav {
     list-style: none;
     margin: 0;
@@ -136,40 +143,50 @@ $hd-breakpoint-tablet: 1200px;
   }
 
   .hexadash-nav-title {
-    padding: var(--hd-space-md) var(--hd-space-lg) var(--hd-space-xs);
-    font-size: 0.68rem;
-    letter-spacing: 0.06em;
+    padding: 0.85rem 0.85rem 0.35rem;
+    margin-top: 0.15rem;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--hd-text-color);
-    opacity: 0.6;
+    color: var(--hd-menu-title-color);
+    opacity: 1;
   }
 
   .hexadash-nav-link {
     display: flex;
     align-items: center;
-    gap: var(--hd-space-sm);
-    padding: 10px var(--hd-space-lg);
-    margin: 2px var(--hd-space-sm);
-    border-radius: var(--hd-border-radius-base);
-    color: var(--hd-text-color);
+    gap: 0.65rem;
+    padding: 0.55rem 0.85rem;
+    margin: 0.1rem 0.35rem;
+    border-radius: var(--hd-menu-radius);
+    color: var(--hd-menu-item-color);
+    font-size: 0.9rem;
+    font-weight: 500;
     text-decoration: none;
-    transition: background 0.15s ease, color 0.15s ease;
+    transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
 
     .hexadash-nav-icon {
       color: var(--hd-menu-icon-color);
-      width: 1rem;
-      height: 1rem;
+      width: 1.05rem;
+      height: 1.05rem;
+      flex-shrink: 0;
     }
 
     &:hover {
-      background: var(--hd-menu-active-bg);
-      color: var(--hd-menu-active);
+      background: var(--hd-menu-hover-bg);
+      color: var(--hd-menu-hover-color);
+
+      .hexadash-nav-icon {
+        color: var(--hd-menu-hover-color);
+      }
     }
 
     &.active {
-      background: var(--hd-menu-active-bg);
+      background: var(--hd-menu-active-gradient);
       color: var(--hd-menu-active);
       font-weight: 600;
+      box-shadow: var(--hd-menu-active-shadow);
 
       .hexadash-nav-icon {
         color: var(--hd-menu-active);
@@ -178,10 +195,7 @@ $hd-breakpoint-tablet: 1200px;
   }
 
   .hexadash-nav-divider {
-    height: 1px;
-    margin: var(--hd-space-sm) var(--hd-space-lg);
-    background: var(--hd-border-light);
-    list-style: none;
+    display: none;
   }
 
   // ── Card ─────────────────────────────────────────────────────────────────

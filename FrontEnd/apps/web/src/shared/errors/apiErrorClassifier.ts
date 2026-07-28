@@ -2,7 +2,7 @@
  * Maps Axios / network errors to user-friendly messages and toast variants.
  */
 
-import type { AxiosError } from 'axios';
+import axios, { type AxiosError } from 'axios';
 import type { ProblemDetails } from '@/shared/types/api.types';
 import type { ToastVariant } from '@/shared/ui/toast/toast.types';
 import { readCorrelationIdFromHeaders } from './correlationId';
@@ -35,6 +35,16 @@ function problemDetail(error: AxiosError<ProblemDetails>): string | null {
 }
 
 export function classifyApiError(error: unknown): ClassifiedApiError {
+  if (error instanceof Error && !axios.isAxiosError(error)) {
+    return {
+      category: 'unknown',
+      variant:  'error',
+      title:    'Request failed',
+      message:  error.message,
+      correlationId: null,
+    };
+  }
+
   const axiosError = error as AxiosError<ProblemDetails>;
   const status = axiosError.response?.status;
   const correlationId = readCorrelationIdFromHeaders(

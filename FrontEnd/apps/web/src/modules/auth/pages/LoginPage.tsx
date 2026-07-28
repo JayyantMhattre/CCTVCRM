@@ -2,7 +2,7 @@
  * LoginPage — user login form.
  *
  * Flow:
- *  1. User fills email, password, tenantId.
+ *  1. User fills email and password.
  *  2. `authApi.login()` POSTs to /connect/token (OAuth password grant).
  *  3. On success: decode JWT, populate authStore, navigate to the intended
  *     route (or /dashboard as fallback).
@@ -18,8 +18,9 @@ import { z }                 from 'zod';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { authApi }           from '../api';
 import { useAuthStore }      from '@/core/auth/authStore';
-import { decodeToken, mapTokenToUser } from '@/core/auth/tokenService';
+import { mapTokenResponseToUser } from '@/core/auth/tokenService';
 import { AlertMessage }      from '@/shared/components/AlertMessage';
+import { PasswordInput }     from '@/shared/components/PasswordInput';
 import { Spinner }           from '@/shared/components/Spinner';
 import { useApiError }       from '@/shared/hooks/useApiError';
 import { ROUTES }            from '@/core/router/routeMap';
@@ -29,7 +30,6 @@ import { ROUTES }            from '@/core/router/routeMap';
 const schema = z.object({
   email:    z.string().email('Enter a valid email address.'),
   password: z.string().min(1, 'Password is required.'),
-  tenantId: z.string().uuid('Enter a valid Tenant ID (UUID format).'),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -61,19 +61,19 @@ export default function LoginPage() {
       const tokenResponse = await authApi.login({
         email:    values.email,
         password: values.password,
-        tenantId: values.tenantId,
       });
 
-      // Decode and validate the returned JWT.
-      const decoded = decodeToken(tokenResponse.access_token);
-      if (!decoded) throw new Error('Received an invalid token from the server.');
+      const user = mapTokenResponseToUser(tokenResponse);
+      if (!user) {
+        throw new Error('Received an invalid token from the server.');
+      }
 
       // Populate the global auth store.
       setSession({
         accessToken:  tokenResponse.access_token,
         refreshToken: tokenResponse.refresh_token,
         expiresAt:    Date.now() + tokenResponse.expires_in * 1_000,
-        user:         mapTokenToUser(decoded),
+        user,
       });
 
       // Redirect to the originally requested page.
@@ -125,35 +125,15 @@ export default function LoginPage() {
               Forgot password?
             </Link>
           </div>
-          <input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="current-password"
-            className={`form-control${errors.password ? ' is-invalid' : ''}`}
+            invalid={Boolean(errors.password)}
             placeholder="••••••••"
             {...register('password')}
           />
           {errors.password && (
             <div className="invalid-feedback">{errors.password.message}</div>
-          )}
-        </div>
-
-        {/* Tenant ID */}
-        <div className="mb-4">
-          <label htmlFor="tenantId" className="form-label fw-semibold">
-            Tenant ID
-            <span className="text-muted fw-normal ms-1 small">(provided by your admin)</span>
-          </label>
-          <input
-            id="tenantId"
-            type="text"
-            autoComplete="off"
-            className={`form-control font-monospace${errors.tenantId ? ' is-invalid' : ''}`}
-            placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
-            {...register('tenantId')}
-          />
-          {errors.tenantId && (
-            <div className="invalid-feedback">{errors.tenantId.message}</div>
           )}
         </div>
 

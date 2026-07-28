@@ -25,7 +25,6 @@ import {
   cilLockLocked,
 }                         from '@coreui/icons';
 import { useAuth }         from '@/shared/hooks/useAuth';
-import { useTenant }       from '@/shared/hooks/useTenant';
 import { RoleGuard }       from '@/shared/guards/RoleGuard';
 import { PermissionGuard } from '@/shared/guards/PermissionGuard';
 import { PageHeader }      from '@/shared/components/PageHeader';
@@ -43,24 +42,23 @@ interface StatCard {
 }
 
 export default function DashboardPage() {
-  const { user }     = useAuth();
-  const { tenantId } = useTenant();
+  const { user } = useAuth();
 
   // ── Quick-access module cards ────────────────────────────────────────────
   const statCards: StatCard[] = [
     {
       to:        ROUTES.tenant.profile,
       icon:      cilBuilding,
-      label:     'Tenant',
-      sub:       'View profile',
+      label:     'Company',
+      sub:       'View company profile',
       iconBg:    'bg-primary bg-opacity-10',
       iconColor: 'text-primary',
     },
     {
       to:        ROUTES.tenant.settings,
       icon:      cilSettings,
-      label:     'Settings',
-      sub:       'Tenant configuration',
+      label:     'Company Settings',
+      sub:       'Security & preferences',
       iconBg:    'bg-info bg-opacity-10',
       iconColor: 'text-info',
     },
@@ -70,7 +68,7 @@ export default function DashboardPage() {
     <div>
       <PageHeader
         title={`Welcome back, ${user?.displayName ?? 'there'}`}
-        subtitle="Here's what's happening in your workspace today."
+        subtitle="Here's what's happening in your company today."
       />
 
       {/* ── Quick-access stat tiles ──────────────────────────────────────── */}
@@ -189,10 +187,6 @@ export default function DashboardPage() {
                 <tr>
                   <th className="ps-3">Email</th>
                   <td>{user?.email}</td>
-                </tr>
-                <tr>
-                  <th className="ps-3">Tenant ID</th>
-                  <td className="font-monospace small">{tenantId}</td>
                 </tr>
                 <tr>
                   <th className="ps-3">Roles</th>

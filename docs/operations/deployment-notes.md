@@ -71,6 +71,24 @@ Serve `dist/` with cache headers; SPA fallback to `index.html`.
 
 ---
 
+## Single-company deployment (CCTV / Aarvii)
+
+Each customer gets **one Docker stack** — separate database, domain, and secrets. There is no multi-tenant SaaS signup flow.
+
+Before first deploy, set in `.env`:
+
+| Variable | Purpose |
+|----------|---------|
+| `DEPLOYMENT_MODE` | `SingleTenant` (default for this product) |
+| `DEPLOYMENT_TENANT_ID` | Fixed GUID for the company row in Postgres |
+| `DEPLOYMENT_ORGANIZATION_NAME` | Company display name (e.g. `Aarvii`) |
+
+Users sign in with email and password only. The API resolves tenant scope from config — not from the client.
+
+Reference: [single-company-deployment-freeze-v1.md](../project/single-company-deployment-freeze-v1.md)
+
+---
+
 ## Deep reference
 
 [DOCKER_ENVIRONMENT.md](../../BackEnd/DOCKER_ENVIRONMENT.md)

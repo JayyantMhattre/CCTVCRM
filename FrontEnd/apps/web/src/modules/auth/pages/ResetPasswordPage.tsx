@@ -5,7 +5,6 @@ import { AlertMessage } from '@/shared/components/AlertMessage';
 import { ROUTES } from '@/core/router/routeMap';
 
 interface LocationState {
-  tenantId?: string;
   email?: string;
 }
 
@@ -14,7 +13,6 @@ export default function ResetPasswordPage() {
   const navigate = useNavigate();
   const initial = (location.state as LocationState | null) ?? {};
 
-  const [tenantId, setTenantId] = useState(initial.tenantId ?? '');
   const [email, setEmail] = useState(initial.email ?? '');
   const [otpCode, setOtpCode] = useState('');
   const [challengeId, setChallengeId] = useState<string | null>(null);
@@ -27,7 +25,7 @@ export default function ResetPasswordPage() {
     setError(null);
     setBusy(true);
     try {
-      const result = await passwordResetApi.verifyOtp(tenantId.trim(), email.trim(), otpCode.trim());
+      const result = await passwordResetApi.verifyOtp(email.trim(), otpCode.trim());
       setChallengeId(result.challengeId);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Verification failed.');
@@ -57,10 +55,6 @@ export default function ResetPasswordPage() {
       {error && <AlertMessage message={error} variant="danger" />}
       {!challengeId ? (
         <form onSubmit={verifyOtp}>
-          <div className="mb-3">
-            <label className="form-label">Tenant ID</label>
-            <input className="form-control" value={tenantId} onChange={(e) => setTenantId(e.target.value)} required />
-          </div>
           <div className="mb-3">
             <label className="form-label">Email</label>
             <input type="email" className="form-control" value={email} onChange={(e) => setEmail(e.target.value)} required />

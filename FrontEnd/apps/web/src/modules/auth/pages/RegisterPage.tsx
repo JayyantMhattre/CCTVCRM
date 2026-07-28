@@ -2,7 +2,7 @@
  * RegisterPage — new user registration form.
  *
  * Flow:
- *  1. User fills display name, email, password, confirm password, tenantId.
+ *  1. User fills display name, email, password, and confirm password.
  *  2. Zod validates the form (password match, strength, UUID format).
  *  3. `authApi.register()` POSTs to /api/v1/auth/register.
  *  4. On success: navigate to /login with a success flash message.
@@ -32,7 +32,6 @@ const schema = z
       .regex(/[A-Z]/, 'Password must contain at least one uppercase letter.')
       .regex(/[0-9]/, 'Password must contain at least one number.'),
     confirmPassword: z.string(),
-    tenantId:    z.string().uuid('Enter a valid Tenant ID (UUID format).'),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: 'Passwords do not match.',
@@ -58,7 +57,6 @@ export default function RegisterPage() {
     setApiError(null);
     try {
       await authApi.register({
-        tenantId:    values.tenantId,
         email:       values.email,
         password:    values.password,
         displayName: values.displayName,
@@ -157,25 +155,6 @@ export default function RegisterPage() {
           />
           {errors.confirmPassword && (
             <div className="invalid-feedback">{errors.confirmPassword.message}</div>
-          )}
-        </div>
-
-        {/* Tenant ID */}
-        <div className="mb-4">
-          <label htmlFor="tenantId" className="form-label fw-semibold">
-            Tenant ID
-            <span className="text-muted fw-normal ms-1 small">(provided by your admin)</span>
-          </label>
-          <input
-            id="tenantId"
-            type="text"
-            autoComplete="off"
-            className={`form-control font-monospace${errors.tenantId ? ' is-invalid' : ''}`}
-            placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
-            {...register('tenantId')}
-          />
-          {errors.tenantId && (
-            <div className="invalid-feedback">{errors.tenantId.message}</div>
           )}
         </div>
 

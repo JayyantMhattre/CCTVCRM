@@ -2,10 +2,8 @@ using Ashraak.Auth.Application.Abstractions;
 using Ashraak.Auth.Domain.Aggregates.AuthUser;
 using Ashraak.Auth.Domain.Repositories;
 using Ashraak.SharedKernel.Contracts.Tenant.Interfaces;
-using Ashraak.SharedKernel.Interfaces;
 using Ashraak.SharedKernel.Results;
 using MediatR;
-
 namespace Ashraak.Auth.Application.Commands.RegisterUser;
 
 /// <summary>
@@ -24,7 +22,7 @@ internal sealed class RegisterUserCommandHandler : IRequestHandler<RegisterUserC
     private readonly IAuthUserRepository _authUserRepository;
     private readonly IPasswordHasher _passwordHasher;
     private readonly ITenantService _tenantService;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IAuthUnitOfWork _unitOfWork;
 
     /// <summary>
     /// Initialises the handler with its dependencies via constructor injection.
@@ -33,7 +31,7 @@ internal sealed class RegisterUserCommandHandler : IRequestHandler<RegisterUserC
         IAuthUserRepository authUserRepository,
         IPasswordHasher passwordHasher,
         ITenantService tenantService,
-        IUnitOfWork unitOfWork)
+        IAuthUnitOfWork unitOfWork)
     {
         _authUserRepository = authUserRepository;
         _passwordHasher = passwordHasher;

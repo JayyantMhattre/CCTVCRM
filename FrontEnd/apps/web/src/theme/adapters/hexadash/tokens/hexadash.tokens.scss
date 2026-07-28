@@ -71,13 +71,19 @@
 
   // ── Layout dimensions ─────────────────────────────────────────────────────
   --hd-header-height: 64px;
-  --hd-sidebar-width: 280px;
+  --hd-sidebar-width: 260px;
   --hd-sidebar-narrow-width: 72px;
 
-  // ── Navigation menu ───────────────────────────────────────────────────────
-  --hd-menu-icon-color: #a0a0a0;
-  --hd-menu-active: #8231d3;
-  --hd-menu-active-bg: #f2eafb;
+  // ── Navigation menu (NiceAdmin / FreeDash style) ───────────────────────────
+  --hd-menu-item-color: #485369;
+  --hd-menu-icon-color: #8a94ad;
+  --hd-menu-title-color: #9aa3b8;
+  --hd-menu-hover-bg: #f0f4ff;
+  --hd-menu-hover-color: #4154f1;
+  --hd-menu-active: #ffffff;
+  --hd-menu-active-shadow: 0 4px 14px rgba(91, 108, 255, 0.28);
+  --hd-menu-active-gradient: linear-gradient(90deg, #5b6cff 0%, #8231d3 100%);
+  --hd-menu-radius: 8px;
 
   // ── Inputs ────────────────────────────────────────────────────────────────
   --hd-input-height: 40px;
@@ -120,9 +126,14 @@
   --hd-border-normal: #323541;
   --hd-border-deep: #070a19;
 
-  --hd-menu-icon-color: #a4a5aa;
+  --hd-menu-icon-color: #8a94ad;
+  --hd-menu-item-color: #b8bcc8;
+  --hd-menu-title-color: #6b7289;
+  --hd-menu-hover-bg: #282b37;
+  --hd-menu-hover-color: #ffffff;
   --hd-menu-active: #ffffff;
-  --hd-menu-active-bg: #282b37;
+  --hd-menu-active-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  --hd-menu-active-gradient: linear-gradient(90deg, #5b6cff 0%, #8231d3 100%);
 
   --hd-input-border: #494b55;
   --hd-scroll-bg: #565a65;

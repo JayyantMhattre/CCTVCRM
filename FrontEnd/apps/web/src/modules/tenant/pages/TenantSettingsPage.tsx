@@ -38,7 +38,7 @@ export default function TenantSettingsPage() {
     onSuccess: (saved) => {
       setForm(saved);
       void queryClient.invalidateQueries({ queryKey: ['tenant', 'settings'] });
-      toast.success('Tenant settings saved.');
+      toast.success('Company settings saved.');
     },
   });
 
@@ -61,14 +61,14 @@ export default function TenantSettingsPage() {
   return (
     <div>
       <PageHeader
-        title="Tenant Settings"
-        subtitle="Security, locale, and session defaults for your workspace."
+        title="Company Settings"
+        subtitle="Security, locale, and session defaults for your company."
       />
 
       {!canEdit && (
         <AlertMessage
           variant="warning"
-          message="Only tenant administrators can change workspace settings. You can view defaults below."
+          message="Only company administrators can change these settings. You can view defaults below."
         />
       )}
 
@@ -137,7 +137,7 @@ export default function TenantSettingsPage() {
             <h6 className="text-muted text-uppercase small mb-3 mt-4">Notifications</h6>
             <p className="small text-muted mb-3">
               Per-user email preferences are managed under Notification Preferences.
-              Tenant-level notification routing will apply when the notifications API exposes tenant defaults.
+              Company-level notification routing will apply when the notifications API exposes defaults.
             </p>
 
             <button

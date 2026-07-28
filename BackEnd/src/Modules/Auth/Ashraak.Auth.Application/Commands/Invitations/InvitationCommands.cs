@@ -25,7 +25,7 @@ internal sealed class CreateInvitationCommandHandler(
     IAuthPermissionChecker permissionChecker,
     IAuthUserRepository authUserRepository,
     IPublisher publisher,
-    IUnitOfWork unitOfWork) : IRequestHandler<CreateInvitationCommand, Result<CreateInvitationResult>>
+    IAuthUnitOfWork unitOfWork) : IRequestHandler<CreateInvitationCommand, Result<CreateInvitationResult>>
 {
     public async Task<Result<CreateInvitationResult>> Handle(
         CreateInvitationCommand request,
@@ -74,7 +74,7 @@ internal sealed class ResendInvitationCommandHandler(
     IInvitationTokenService tokenService,
     IAuthPermissionChecker permissionChecker,
     IPublisher publisher,
-    IUnitOfWork unitOfWork) : IRequestHandler<ResendInvitationCommand, Result<CreateInvitationResult>>
+    IAuthUnitOfWork unitOfWork) : IRequestHandler<ResendInvitationCommand, Result<CreateInvitationResult>>
 {
     public async Task<Result<CreateInvitationResult>> Handle(
         ResendInvitationCommand request,
@@ -115,7 +115,7 @@ public sealed record RevokeInvitationCommand(Guid InvitationId, Guid TenantId, G
 internal sealed class RevokeInvitationCommandHandler(
     IInvitationRepository invitationRepository,
     IAuthPermissionChecker permissionChecker,
-    IUnitOfWork unitOfWork) : IRequestHandler<RevokeInvitationCommand, Result>
+    IAuthUnitOfWork unitOfWork) : IRequestHandler<RevokeInvitationCommand, Result>
 {
     public async Task<Result> Handle(RevokeInvitationCommand request, CancellationToken cancellationToken)
     {
@@ -147,7 +147,7 @@ internal sealed class AcceptInvitationCommandHandler(
     IAuthUserRepository authUserRepository,
     IRoleAssignmentService roleAssignmentService,
     ISender sender,
-    IUnitOfWork unitOfWork) : IRequestHandler<AcceptInvitationCommand, Result<Guid>>
+    IAuthUnitOfWork unitOfWork) : IRequestHandler<AcceptInvitationCommand, Result<Guid>>
 {
     public async Task<Result<Guid>> Handle(AcceptInvitationCommand request, CancellationToken cancellationToken)
     {

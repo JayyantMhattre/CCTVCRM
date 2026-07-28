@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { ROUTES } from '@/core/router/routeMap';
 import { PublicSeo } from '../PublicSeo';
-import { PUBLIC_AMC_PLANS, PUBLIC_BRAND, PUBLIC_SERVICES, PUBLIC_STATS, PUBLIC_WHY_CHOOSE } from '../content';
+import { PUBLIC_BRAND, PUBLIC_SERVICES, PUBLIC_STATS, PUBLIC_WHY_CHOOSE } from '../content';
+import { PublicAmcPlanCards } from '../components/PublicAmcPlanCards';
 
 export default function HomePage() {
   return (
@@ -80,26 +81,7 @@ export default function HomePage() {
       <section className="bg-white border-top py-5">
         <div className="container">
           <h2 className="h4 fw-semibold mb-4">AMC plans</h2>
-          <div className="row g-4">
-            {PUBLIC_AMC_PLANS.map((plan) => (
-              <div key={plan.code} className="col-md-4">
-                <div className="card h-100 border-0 shadow-sm">
-                  <div className="card-body">
-                    <div className="text-muted small">{plan.visits}</div>
-                    <h3 className="h5 fw-semibold">{plan.name}</h3>
-                    <ul className="small ps-3 mb-3">
-                      {plan.highlights.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                    <Link to={ROUTES.public.amcInquiry} className="btn btn-sm btn-outline-primary">
-                      Enquire
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+          <PublicAmcPlanCards variant="home" />
         </div>
       </section>
     </>

@@ -5,7 +5,6 @@ import { AlertMessage } from '@/shared/components/AlertMessage';
 import { ROUTES } from '@/core/router/routeMap';
 
 export default function ForgotPasswordPage() {
-  const [tenantId, setTenantId] = useState('');
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -16,7 +15,7 @@ export default function ForgotPasswordPage() {
     setError(null);
     setBusy(true);
     try {
-      await passwordResetApi.requestOtp(tenantId.trim(), email.trim());
+      await passwordResetApi.requestOtp(email.trim());
       setSent(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Request failed.');
@@ -35,7 +34,7 @@ export default function ForgotPasswordPage() {
           </p>
           <Link
             to={ROUTES.resetPassword}
-            state={{ tenantId, email }}
+            state={{ email }}
             className="btn btn-primary"
           >
             Enter verification code
@@ -44,10 +43,6 @@ export default function ForgotPasswordPage() {
       ) : (
         <form onSubmit={onSubmit}>
           {error && <AlertMessage message={error} variant="danger" />}
-          <div className="mb-3">
-            <label className="form-label">Tenant ID</label>
-            <input className="form-control" value={tenantId} onChange={(e) => setTenantId(e.target.value)} required />
-          </div>
           <div className="mb-3">
             <label className="form-label">Email</label>
             <input type="email" className="form-control" value={email} onChange={(e) => setEmail(e.target.value)} required />

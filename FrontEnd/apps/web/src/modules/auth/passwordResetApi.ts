@@ -7,17 +7,15 @@ export interface PasswordResetChallenge {
 }
 
 export const passwordResetApi = {
-  requestOtp: async (tenantId: string, email: string, phoneNumber?: string): Promise<void> => {
+  requestOtp: async (email: string, phoneNumber?: string): Promise<void> => {
     await apiClient.post(`${AUTH}/password-reset/request`, {
-      tenantId,
       email,
       phoneNumber: phoneNumber ?? null,
     });
   },
 
-  verifyOtp: async (tenantId: string, email: string, otpCode: string): Promise<PasswordResetChallenge> => {
+  verifyOtp: async (email: string, otpCode: string): Promise<PasswordResetChallenge> => {
     const res = await apiClient.post<PasswordResetChallenge>(`${AUTH}/password-reset/verify`, {
-      tenantId,
       email,
       otpCode,
     });

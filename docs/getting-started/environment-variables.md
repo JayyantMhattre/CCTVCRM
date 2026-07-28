@@ -65,6 +65,18 @@ Source: `BackEnd/.env.example`, `docker-compose.yml`, `appsettings.json`.
 | `VITE_API_VERSION` | `.env.development` | `v1` |
 | `VITE_APP_NAME` | `.env.development` | UI title |
 
+## Deployment (single company per stack)
+
+| Variable | Example | Read by | Purpose |
+|----------|---------|---------|---------|
+| `DEPLOYMENT_MODE` | `SingleTenant` | API host | One company per deployment; ignores client tenant hints |
+| `DEPLOYMENT_TENANT_ID` | `00000000-0000-0000-0000-000000000001` | API host | Internal tenant GUID for row-level isolation |
+| `DEPLOYMENT_ORGANIZATION_NAME` | `Aarvii` | API host | Display name for the deployed company |
+
+These map to `Deployment:Mode`, `Deployment:TenantId`, and `Deployment:OrganizationName` in `appsettings.json`. Users never configure or see tenant IDs.
+
+See [single-company-deployment-freeze-v1.md](../project/single-company-deployment-freeze-v1.md).
+
 ---
 
 ## Related

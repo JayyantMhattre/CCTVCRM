@@ -12,8 +12,6 @@ export interface LoginRequest {
   /** User's email address (maps to OAuth `username` field). */
   email:    string;
   password: string;
-  /** The tenant the user is logging into. */
-  tenantId: string;
 }
 
 /** Raw OAuth 2.0 token response from the backend. */
@@ -23,12 +21,13 @@ export interface TokenResponse {
   token_type:    string;
   /** Lifetime in seconds. */
   expires_in:    number;
+  /** OpenIddict identity token (plain JWT with user claims). */
+  id_token?:     string;
 }
 
 // ── Registration ──────────────────────────────────────────────────────────────
 
 export interface RegisterRequest {
-  tenantId:    string;
   email:       string;
   password:    string;
   displayName: string;

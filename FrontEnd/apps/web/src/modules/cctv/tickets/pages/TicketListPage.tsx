@@ -47,7 +47,11 @@ export default function TicketListPage() {
 
   return (
     <div>
-      <PageHeader title="Tickets" subtitle={`${data?.totalCount ?? 0} ticket${(data?.totalCount ?? 0) !== 1 ? 's' : ''}`} />
+      <PageHeader title="Tickets" subtitle={`${data?.totalCount ?? 0} ticket${(data?.totalCount ?? 0) !== 1 ? 's' : ''}`}>
+        <Link to={ROUTES.cctv.admin.ticketCreate} className="btn btn-primary btn-sm">
+          New ticket
+        </Link>
+      </PageHeader>
 
       <div className="card border-0 shadow-sm mb-3">
         <div className="card-body d-flex flex-wrap gap-2">

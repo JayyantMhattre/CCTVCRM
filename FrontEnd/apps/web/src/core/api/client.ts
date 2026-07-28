@@ -6,18 +6,17 @@
  * in `interceptors.ts` which is imported once from `AppProviders.tsx`.
  *
  * Design decisions:
- * - `baseURL` comes from `VITE_API_BASE_URL` so it's environment-driven.
- * - In development, Vite's proxy forwards `/api/*` and `/connect/*` to the
- *   backend, so `baseURL` can be left as `/` during dev and a real domain
- *   in production without code changes.
+ * - Development: browser calls `{hostname}:8080` directly (see resolveApiBaseUrl.ts).
+ * - Production: `baseURL` comes from `VITE_API_BASE_URL`.
  * - `Content-Type` defaults to `application/json`; the Auth module
  *   overrides it to `application/x-www-form-urlencoded` for the token endpoint.
  */
 
 import axios from 'axios';
+import { resolveApiBaseUrl } from './resolveApiBaseUrl';
 
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL ?? '',
+  baseURL: resolveApiBaseUrl(),
   timeout: 15_000,
   headers: {
     'Content-Type': 'application/json',

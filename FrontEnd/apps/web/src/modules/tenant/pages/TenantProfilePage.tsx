@@ -38,21 +38,13 @@ export default function TenantProfilePage() {
 
   return (
     <div>
-      <PageHeader title="Tenant Profile" subtitle="Your workspace details." />
+      <PageHeader title="Company Profile" subtitle="Your company details." />
 
       <div className="card border-0 shadow-sm" style={{ maxWidth: '600px' }}>
         <div className="card-body">
           <dl className="row mb-0">
             <dt className="col-sm-4 text-muted">Name</dt>
             <dd className="col-sm-8 fw-semibold">{tenant.name}</dd>
-
-            <dt className="col-sm-4 text-muted">Slug</dt>
-            <dd className="col-sm-8 font-monospace">{tenant.slug}</dd>
-
-            <dt className="col-sm-4 text-muted">Plan</dt>
-            <dd className="col-sm-8">
-              <span className="badge bg-primary">{tenant.plan}</span>
-            </dd>
 
             <dt className="col-sm-4 text-muted">Status</dt>
             <dd className="col-sm-8">
@@ -77,11 +69,6 @@ export default function TenantProfilePage() {
             <dt className="col-sm-4 text-muted">Created</dt>
             <dd className="col-sm-8">
               {format(new Date(tenant.createdOnUtc), 'PPP')}
-            </dd>
-
-            <dt className="col-sm-4 text-muted">Tenant ID</dt>
-            <dd className="col-sm-8">
-              <code className="text-muted small">{tenant.tenantId}</code>
             </dd>
           </dl>
         </div>

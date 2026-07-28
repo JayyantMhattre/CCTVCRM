@@ -9,7 +9,7 @@
  * The link set, ordering, sections and visibility rules below reproduce the
  * pre-T3 sidebar exactly:
  *   - General → Dashboard
- *   - Tenant  → Tenant Profile, Tenant Settings
+ *   - Company → Company Profile, Company Settings
  *   - Users   → User List, My Profile        (roles: Admin or Manager)
  *   - Audit   → Audit Logs                    (permission: audit:read)
  */
@@ -32,10 +32,10 @@ export const NAVIGATION_CONFIG: readonly NavigationGroupConfig[] = [
   },
   {
     id: 'tenant',
-    title: 'Tenant',
+    title: 'Company',
     items: [
-      { id: 'tenant-profile', label: 'Tenant Profile', to: ROUTES.tenant.profile, icon: 'tenant' },
-      { id: 'tenant-settings', label: 'Tenant Settings', to: ROUTES.tenant.settings, icon: 'tenant-settings' },
+      { id: 'tenant-profile', label: 'Company Profile', to: ROUTES.tenant.profile, icon: 'tenant' },
+      { id: 'tenant-settings', label: 'Company Settings', to: ROUTES.tenant.settings, icon: 'tenant-settings' },
     ],
   },
   {

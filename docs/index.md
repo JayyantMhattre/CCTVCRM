@@ -27,6 +27,7 @@ Business-module project built on the frozen platform. Source of truth: [requirem
 | Document | Description |
 |----------|-------------|
 | [Requirements Freeze V1](./project/requirements-freeze-v1.md) | **Authoritative frozen requirements** |
+| [Single-company deployment (SC-1)](./project/single-company-deployment-freeze-v1.md) | **One company per stack** — UI, auth, deployment model |
 | [Product vision](./project/product-vision-document.md) | Vision, objectives, success criteria |
 | [Scope freeze](./project/scope-freeze-v1.md) | In/out of scope, approved modules & actors |
 | [Actors & personas](./project/actors-and-personas.md) | Public Visitor, Customer, Engineer, Admin |

@@ -69,6 +69,11 @@ export function CoreUiLayout({ user, onLogout, appName, navGroups }: PlatformLay
       'data-coreui-theme',
       darkMode ? 'dark' : 'light',
     );
+
+    return () => {
+      // Logout navigates client-side; without cleanup the login page inherits dark CSS variables.
+      document.documentElement.setAttribute('data-coreui-theme', 'light');
+    };
   }, [darkMode]);
 
   // Close mobile sidebar on route change.

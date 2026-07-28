@@ -43,6 +43,13 @@ public static class EnvironmentValidationExtensions
         if (string.IsNullOrWhiteSpace(notifications["TemplatesPath"]))
             errors.Add("Notifications:TemplatesPath is required.");
 
+        var deployment = configuration.GetSection(DeploymentOptions.SectionName);
+        if (!string.Equals(deployment["Mode"], "MultiTenant", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!Guid.TryParse(deployment["TenantId"], out var deploymentTenantId) || deploymentTenantId == Guid.Empty)
+                errors.Add("Deployment:TenantId is required for SingleTenant deployments (one customer per database).");
+        }
+
         if (environment.IsProduction())
         {
             var seqUrl = configuration["Seq:Url"];

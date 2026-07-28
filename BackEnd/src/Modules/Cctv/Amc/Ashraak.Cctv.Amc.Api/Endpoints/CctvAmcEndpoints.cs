@@ -17,6 +17,7 @@ using Ashraak.Cctv.Amc.Application.Queries.GetPortalAmc;
 using Ashraak.Cctv.Amc.Application.Queries.GetPortalAmcDocuments;
 using Ashraak.Cctv.Amc.Application.Queries.ListContracts;
 using Ashraak.Cctv.Amc.Application.Queries.ListPlans;
+using Ashraak.Cctv.Amc.Application.Queries.ListPublicAmcPlans;
 using Ashraak.Cctv.Amc.Application.Queries.ListRenewalRequests;
 using Ashraak.SharedKernel.Contracts.CctvCrm.Dtos;
 using Ashraak.SharedKernel.Interfaces;
@@ -34,6 +35,12 @@ public static class CctvAmcEndpoints
 {
     public static IEndpointRouteBuilder MapCctvAmcEndpoints(this IEndpointRouteBuilder routeBuilder)
     {
+        routeBuilder.MapGet("/cctv/public/amc-plans", ListPublicAmcPlans)
+            .WithTags("CCTV — Public")
+            .WithName("ListPublicCctvAmcPlans")
+            .WithSummary("Published AMC plans for the public website (anonymous).")
+            .AllowAnonymous();
+
         var plans = routeBuilder.MapGroup("/cctv/amc-plans")
             .WithTags("CCTV — AMC Plans")
             .RequireAuthorization();
@@ -74,6 +81,16 @@ public static class CctvAmcEndpoints
         portal.MapGet("/amc/documents", GetPortalAmcDocuments).WithName("GetCctvPortalAmcDocuments");
 
         return routeBuilder;
+    }
+
+    private static async Task<IResult> ListPublicAmcPlans(
+        IDeploymentTenantResolver deploymentTenantResolver,
+        ISender sender,
+        CancellationToken cancellationToken)
+    {
+        var tenantId = deploymentTenantResolver.GetDeploymentTenantId();
+        var result = await sender.Send(new ListPublicAmcPlansQuery(tenantId), cancellationToken);
+        return ToResult(result, Results.Ok);
     }
 
     private static async Task<IResult> ListPlans(

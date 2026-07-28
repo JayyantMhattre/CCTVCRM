@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
 import { schedulesApi } from '../api';
 import type { ScheduleStatus } from '../types';
 import { PageHeader } from '@/shared/components/PageHeader';
@@ -7,6 +8,7 @@ import { Spinner } from '@/shared/components/Spinner';
 import { AlertMessage } from '@/shared/components/AlertMessage';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { useApiError } from '@/shared/hooks/useApiError';
+import { ROUTES } from '@/core/router/routeMap';
 
 const PAGE_SIZE = 20;
 const STATUS_OPTIONS: readonly ScheduleStatus[] = [
@@ -67,7 +69,11 @@ export default function ScheduleListPage() {
       <PageHeader
         title="Schedules"
         subtitle={`${data?.totalCount ?? 0} schedule${(data?.totalCount ?? 0) !== 1 ? 's' : ''}`}
-      />
+      >
+        <Link to={ROUTES.cctv.admin.scheduleCreate} className="btn btn-primary btn-sm">
+          New schedule
+        </Link>
+      </PageHeader>
 
       <div className="card border-0 shadow-sm mb-3">
         <div className="card-body d-flex flex-wrap gap-2">

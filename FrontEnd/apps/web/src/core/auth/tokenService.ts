@@ -21,6 +21,9 @@ import type { AuthUser, DecodedToken } from '@/shared/types/auth.types';
 /**
  * Decodes a raw JWT string and extracts all known claims.
  * Returns `null` if the token is missing or malformed.
+ *
+ * Note: OpenIddict access tokens are often encrypted (JWE) and cannot be decoded
+ * in the browser. Use {@link mapTokenResponseToUser} after login/refresh.
  */
 export function decodeToken(raw: string): DecodedToken | null {
   try {
@@ -28,6 +31,23 @@ export function decodeToken(raw: string): DecodedToken | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * Maps an OAuth token response to {@link AuthUser}.
+ * Prefers {@code id_token} (plain JWT); falls back to {@code access_token}.
+ */
+export function mapTokenResponseToUser(response: {
+  access_token: string;
+  id_token?:    string;
+}): AuthUser | null {
+  const identityRaw = response.id_token ?? response.access_token;
+  const decoded = decodeToken(identityRaw);
+  if (!decoded) {
+    return null;
+  }
+
+  return mapTokenToUser(decoded);
 }
 
 /**
@@ -82,19 +102,23 @@ export async function refresh(): Promise<void> {
     access_token:  string;
     refresh_token: string;
     expires_in:    number;
+    id_token?:     string;
   }>(ENDPOINTS.auth.token, params.toString(), {
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
   });
 
-  const { access_token, refresh_token, expires_in } = response.data;
-  const decoded = decodeToken(access_token);
-  if (!decoded) throw new Error('Received malformed access token during refresh.');
+  const { access_token, refresh_token, expires_in, id_token } = response.data;
+  const user =
+    mapTokenResponseToUser({ access_token, id_token }) ?? store.user;
+  if (!user) {
+    throw new Error('Received malformed access token during refresh.');
+  }
 
   store.setSession({
     accessToken:  access_token,
     refreshToken: refresh_token,
     expiresAt:    Date.now() + expires_in * 1_000,
-    user:         mapTokenToUser(decoded),
+    user,
   });
 }
 

@@ -40,6 +40,11 @@ services:
       # TLS termination is handled by a reverse proxy (nginx/Traefik) in production.
       ASPNETCORE_URLS: http://+:8080
 
+      # Single-tenant deployment — one customer (e.g. Aarvii) per stack/database.
+      Deployment__Mode: ${DEPLOYMENT_MODE:-SingleTenant}
+      Deployment__TenantId: ${DEPLOYMENT_TENANT_ID:-00000000-0000-0000-0000-000000000001}
+      Deployment__OrganizationName: ${DEPLOYMENT_ORGANIZATION_NAME:-Aarvii}
+
       # ── PostgreSQL connection strings ─────────────────────────────────────
       # ASP.NET Core configuration system maps SECTION__KEY env vars to
       # nested JSON keys, so ConnectionStrings__Auth → ConnectionStrings:Auth.

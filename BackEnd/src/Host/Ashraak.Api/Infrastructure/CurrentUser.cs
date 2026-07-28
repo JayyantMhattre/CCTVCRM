@@ -26,27 +26,55 @@ internal sealed class CurrentUser : ICurrentUser
 
     private ClaimsPrincipal? User => _httpContextAccessor.HttpContext?.User;
 
+    private static string? FindClaimValue(ClaimsPrincipal? user, params string[] claimTypes)
+    {
+        if (user is null)
+            return null;
+
+        foreach (var claimType in claimTypes)
+        {
+            var value = user.FindFirstValue(claimType);
+            if (!string.IsNullOrWhiteSpace(value))
+                return value;
+        }
+
+        return null;
+    }
+
     /// <inheritdoc/>
     public bool IsAuthenticated => User?.Identity?.IsAuthenticated ?? false;
 
     /// <inheritdoc/>
-    /// <remarks>Extracted from the <c>sub</c> / <see cref="ClaimTypes.NameIdentifier"/> claim.</remarks>
+    /// <remarks>OpenIddict emits <c>sub</c>; inbound claim mapping is not enabled.</remarks>
     public Guid UserId => Guid.TryParse(
-        User?.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : Guid.Empty;
+        FindClaimValue(User, ClaimTypes.NameIdentifier, "sub"),
+        out var id) ? id : Guid.Empty;
 
     /// <inheritdoc/>
     /// <remarks>Extracted from the custom <c>tenant_id</c> JWT claim.</remarks>
     public Guid TenantId => Guid.TryParse(
-        User?.FindFirstValue("tenant_id"), out var id) ? id : Guid.Empty;
+        FindClaimValue(User, "tenant_id", "tenantId"),
+        out var id) ? id : Guid.Empty;
 
     /// <inheritdoc/>
-    /// <remarks>Extracted from the <see cref="ClaimTypes.Email"/> claim.</remarks>
-    public string Email => User?.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
+    public string Email =>
+        FindClaimValue(User, ClaimTypes.Email, "email") ?? string.Empty;
 
     /// <inheritdoc/>
-    /// <remarks>All <see cref="ClaimTypes.Role"/> claims for the current user.</remarks>
-    public IReadOnlyList<string> Roles =>
-        User?.FindAll(ClaimTypes.Role).Select(c => c.Value).ToList() ?? [];
+    public IReadOnlyList<string> Roles
+    {
+        get
+        {
+            if (User is null)
+                return [];
+
+            return User.FindAll(ClaimTypes.Role)
+                .Concat(User.FindAll("role"))
+                .Select(c => c.Value)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        }
+    }
 
     /// <inheritdoc/>
     /// <remarks>All <c>"permission"</c> claims embedded in the JWT by OpenIddict at token issuance.</remarks>

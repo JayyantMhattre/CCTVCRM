@@ -90,6 +90,7 @@ export const ENDPOINTS = {
   // ── CCTV — Aarvii AMC ─────────────────────────────────────────────────────
   cctv: {
     inquiries: `${API}/cctv/inquiries`,
+    publicAmcPlans: `${API}/cctv/public/amc-plans`,
     leads: {
       list: `${API}/cctv/leads`,
       byId: (id: string) => `${API}/cctv/leads/${id}`,

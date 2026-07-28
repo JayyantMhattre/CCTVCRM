@@ -20,6 +20,8 @@ using OpenIddict.Server.AspNetCore;
 
 namespace Ashraak.Auth.Api.Endpoints;
 
+using AuthTenantResolution = Ashraak.Auth.Api.AuthTenantResolution;
+
 /// <summary>
 /// Minimal API endpoints for the Auth module.
 ///
@@ -125,10 +127,22 @@ public static class AuthEndpoints
     private static async Task<IResult> Register(
         [FromBody] RegisterRequest request,
         ISender sender,
+        HttpContext context,
+        IDeploymentTenantResolver deploymentTenantResolver,
         CancellationToken cancellationToken)
     {
+        if (!AuthTenantResolution.TryResolve(
+                context,
+                deploymentTenantResolver,
+                request.TenantId,
+                out var tenantId,
+                out var tenantError))
+        {
+            return tenantError!;
+        }
+
         var command = new RegisterUserCommand(
-            request.TenantId,
+            tenantId,
             request.Email,
             request.Password,
             request.DisplayName);
@@ -154,7 +168,8 @@ public static class AuthEndpoints
         ISessionCacheService sessionCacheService,
         IUserSessionRepository userSessionRepository,
         ISender sender,
-        IUnitOfWork unitOfWork,
+        IAuthUnitOfWork unitOfWork,
+        IDeploymentTenantResolver deploymentTenantResolver,
         CancellationToken cancellationToken)
     {
         if (!context.Request.HasFormContentType)
@@ -173,12 +188,21 @@ public static class AuthEndpoints
         if (!string.Equals(grantType, "password", StringComparison.OrdinalIgnoreCase))
             return Results.BadRequest(new { error = "unsupported_grant_type", error_description = "Supported grants: password, mfa." });
 
-        var tenantRaw = form["tenant_id"].FirstOrDefault()
-            ?? form["tenantId"].FirstOrDefault()
-            ?? context.Request.Headers["X-Tenant-ID"].FirstOrDefault();
+        Guid? requestTenantId = Guid.TryParse(
+            form["tenant_id"].FirstOrDefault() ?? form["tenantId"].FirstOrDefault(),
+            out var parsedTenant)
+            ? parsedTenant
+            : null;
 
-        if (!Guid.TryParse(tenantRaw, out var tenantId))
-            return Results.BadRequest(new { error = "invalid_tenant", error_description = "A valid tenant_id is required." });
+        if (!AuthTenantResolution.TryResolve(
+                context,
+                deploymentTenantResolver,
+                requestTenantId,
+                out var tenantId,
+                out var tenantError))
+        {
+            return tenantError!;
+        }
 
         if (!await tenantService.IsActiveAsync(tenantId, cancellationToken))
             return Results.BadRequest(new { error = "tenant_inactive", error_description = "The tenant is inactive." });
@@ -240,7 +264,7 @@ public static class AuthEndpoints
         ISessionCacheService sessionCacheService,
         IUserSessionRepository userSessionRepository,
         ISender sender,
-        IUnitOfWork unitOfWork,
+        IAuthUnitOfWork unitOfWork,
         CancellationToken cancellationToken)
     {
         var challengeId = form["mfa_challenge_id"].FirstOrDefault() ?? string.Empty;
@@ -288,7 +312,7 @@ public static class AuthEndpoints
         IAuthPermissionChecker permissionChecker,
         ISessionCacheService sessionCacheService,
         IUserSessionRepository userSessionRepository,
-        IUnitOfWork unitOfWork,
+        IAuthUnitOfWork unitOfWork,
         CancellationToken cancellationToken)
     {
         var roles = await permissionChecker.GetRolesAsync(user.Id.Value, tenantId, cancellationToken);
@@ -391,12 +415,12 @@ public static class AuthEndpoints
 /// <summary>
 /// HTTP request body for the <c>POST /api/auth/register</c> endpoint.
 /// </summary>
-/// <param name="TenantId">The tenant identifier the user is registering under.</param>
+/// <param name="TenantId">Optional in single-tenant deployments (resolved from server config).</param>
 /// <param name="Email">The user's email address.</param>
 /// <param name="Password">The plain-text password (transmitted over HTTPS only).</param>
 /// <param name="DisplayName">The user's display name.</param>
 public sealed record RegisterRequest(
-    Guid TenantId,
+    Guid? TenantId,
     string Email,
     string Password,
     string DisplayName);

@@ -19,6 +19,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using OpenIddict.Validation.AspNetCore;
 
 namespace Ashraak.Auth.Infrastructure;
 
@@ -95,10 +96,19 @@ public static class AuthModule
                 options.AddEphemeralEncryptionKey()
                        .AddEphemeralSigningKey();
 
-                options.UseAspNetCore()
+                var aspNetCore = options.UseAspNetCore()
                        .EnableTokenEndpointPassthrough()
                        .EnableAuthorizationEndpointPassthrough()
                        .EnableLogoutEndpointPassthrough();
+
+                // Docker/local dev serves HTTP on port 8080 — OpenIddict otherwise rejects token requests.
+                if (string.Equals(
+                        configuration["ASPNETCORE_ENVIRONMENT"],
+                        "Development",
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    aspNetCore.DisableTransportSecurityRequirement();
+                }
             })
             .AddValidation(options =>
             {
@@ -106,7 +116,11 @@ public static class AuthModule
                 options.UseAspNetCore();
             });
 
-        services.AddAuthentication()
+        services.AddAuthentication(options =>
+            {
+                options.DefaultAuthenticateScheme = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme;
+            })
             .AddCookie("Auth.External", options =>
             {
                 options.Cookie.Name = "ashraak.auth.external";
@@ -130,7 +144,7 @@ public static class AuthModule
                 options.SaveTokens = true;
             });
 
-        services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<AuthDbContext>());
+        services.AddScoped<IAuthUnitOfWork>(sp => sp.GetRequiredService<AuthDbContext>());
         services.AddScoped<IAuthUserRepository, AuthUserRepository>();
         services.AddScoped<IInvitationRepository, InvitationRepository>();
         services.AddScoped<IUserSessionRepository, UserSessionRepository>();

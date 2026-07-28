@@ -50,8 +50,12 @@ export default function UserListPage() {
     <div>
       <PageHeader
         title="Users"
-        subtitle={`${users.length} member${users.length !== 1 ? 's' : ''} in this workspace`}
-      />
+        subtitle={`${users.length} member${users.length !== 1 ? 's' : ''} in your company`}
+      >
+        <Link to={ROUTES.users.invite} className="btn btn-primary btn-sm">
+          Invite user
+        </Link>
+      </PageHeader>
 
       {users.length === 0 ? (
         <div className="card border-0 shadow-sm">
@@ -59,7 +63,7 @@ export default function UserListPage() {
             <EmptyState
               icon="people"
               title="No users yet"
-              description="Users who register under this tenant will appear here."
+              description="Users who register will appear here."
             />
           </div>
         </div>

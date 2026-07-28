@@ -133,4 +133,19 @@ export const leadsApi = {
     );
     return mapRemark(res.data);
   },
+
+  create: async (body: {
+    contactName: string;
+    organizationName?: string | null;
+    email: string;
+    phone: string;
+    city: string;
+    address?: string | null;
+    requirementSummary?: string | null;
+    source: string;
+    ownerUserId?: string | null;
+  }): Promise<LeadDetail> => {
+    const res = await apiClient.post<Record<string, unknown>>(ENDPOINTS.cctv.leads.list, body);
+    return mapLeadDetail(res.data);
+  },
 };

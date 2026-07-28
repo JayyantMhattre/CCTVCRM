@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <RootNamespace>Ashraak.Auth.Infrastructure</RootNamespace>
+    <NoWarn>$(NoWarn);IDE0161</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

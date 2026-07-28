@@ -67,6 +67,27 @@ internal static class AmcMapper
             version.CreatedAtUtc,
             version.CreatedBy);
 
+    public static PublicAmcPlanDto? ToPublicAmcPlan(PlanAggregate plan)
+    {
+        var published = plan.Versions
+            .Where(v => v.Status == PlanVersionStatus.Published)
+            .OrderByDescending(v => v.VersionNo)
+            .FirstOrDefault();
+
+        if (published is null)
+            return null;
+
+        return new PublicAmcPlanDto(
+            plan.Id.Value,
+            plan.PlanCode,
+            plan.Name,
+            plan.Description,
+            published.Price,
+            published.VisitFrequencyPerYear,
+            ParseServices(published.IncludedServicesJson),
+            published.SlaTerms);
+    }
+
     public static AmcContractSummaryDto ToContractSummary(
         ContractAggregate contract,
         string? planCode = null)

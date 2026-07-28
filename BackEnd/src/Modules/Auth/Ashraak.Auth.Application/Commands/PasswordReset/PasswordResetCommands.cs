@@ -41,7 +41,7 @@ internal sealed class RequestPasswordResetOtpCommandHandler(
     IAuthUserRepository users,
     ICacheService cache,
     INotificationService notifications,
-    IUnitOfWork unitOfWork) : IRequestHandler<RequestPasswordResetOtpCommand, Result>
+    IAuthUnitOfWork unitOfWork) : IRequestHandler<RequestPasswordResetOtpCommand, Result>
 {
     private static readonly TimeSpan OtpLifetime = TimeSpan.FromMinutes(10);
 
@@ -134,7 +134,7 @@ internal sealed class ConfirmPasswordResetCommandHandler(
     IAuthUserRepository users,
     ICacheService cache,
     IPasswordHasher passwordHasher,
-    IUnitOfWork unitOfWork) : IRequestHandler<ConfirmPasswordResetCommand, Result>
+    IAuthUnitOfWork unitOfWork) : IRequestHandler<ConfirmPasswordResetCommand, Result>
 {
     public async Task<Result> Handle(ConfirmPasswordResetCommand request, CancellationToken cancellationToken)
     {

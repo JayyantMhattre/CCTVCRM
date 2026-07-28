@@ -1,3 +1,4 @@
+using Ashraak.Auth.Application.Abstractions;
 using Ashraak.Auth.Domain.Aggregates.AuthUser;
 using Ashraak.Auth.Domain.Aggregates.Invitation;
 using Ashraak.Auth.Domain.Entities;
@@ -23,11 +24,11 @@ namespace Ashraak.Auth.Infrastructure.Persistence;
 /// database straightforward (Phase 3 microservice extraction).
 /// </para>
 /// <para>
-/// Implements <see cref="IUnitOfWork"/> so that command handlers can depend on the
-/// abstraction rather than the concrete DbContext type.
+/// Implements <see cref="IAuthUnitOfWork"/> so that command handlers depend on the Auth module
+/// unit-of-work boundary rather than the shared <see cref="IUnitOfWork"/> registration.
 /// </para>
 /// </remarks>
-public sealed class AuthDbContext : IdentityDbContext<IdentityUser<Guid>, IdentityRole<Guid>, Guid>, IUnitOfWork
+public sealed class AuthDbContext : IdentityDbContext<IdentityUser<Guid>, IdentityRole<Guid>, Guid>, IAuthUnitOfWork
 {
     /// <summary>
     /// Initialises the context with EF Core options configured by <c>AuthModule.AddAuthModule</c>.

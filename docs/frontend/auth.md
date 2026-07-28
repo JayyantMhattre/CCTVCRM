@@ -14,11 +14,14 @@
 
 ## Login flow
 
-1. User submits email, password, tenantId
+1. User submits **email and password only** (no tenant field in the UI)
 2. `authApi.login` → `POST /connect/token` (form-urlencoded)
-3. `tokenService.mapTokenToUser` decodes access token
-4. `authStore.setSession` — persists to `sessionStorage` key `ashraak_session`
-5. Navigate to dashboard or `state.from`
+3. Server resolves the company tenant from `Deployment:Mode=SingleTenant` and `Deployment:TenantId`
+4. `tokenService.mapTokenResponseToUser` decodes the **`id_token`** (plain JWT) for user claims
+5. `authStore.setSession` — persists to `sessionStorage` key `ashraak_session`
+6. Navigate to dashboard or `state.from`
+
+> **Note:** OpenIddict may return an encrypted `access_token` (JWE). The UI reads claims from `id_token`, not `access_token`.
 
 ---
 
@@ -39,7 +42,7 @@ Refresh uses `grant_type=refresh_token` against `/connect/token`.
 |-------|-------|
 | `sub` | userId |
 | `email` | display |
-| `tenant_id` / `tenantId` | tenant scope |
+| `tenant_id` / `tenantId` | **Internal** row-level scope — not shown in product UI |
 | `role` | RoleGuard (array) |
 | `permission` | PermissionGuard (array) |
 
@@ -57,3 +60,4 @@ Refresh uses `grant_type=refresh_token` against `/connect/token`.
 
 - [api/auth.md](../api/auth.md)
 - [api-layer.md](./api-layer.md)
+- [single-company-deployment-freeze-v1.md](../project/single-company-deployment-freeze-v1.md)

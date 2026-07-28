@@ -4,6 +4,8 @@ Enterprise **multi-tenant SaaS starter template** — modular monolith API (.NET
 
 Use Ashraak to bootstrap new products with Auth, Tenant isolation, User profiles, Audit (including login logging), and Redis caching already wired.
 
+> **CCTV / Aarvii product:** Deployed as **one company per stack** (single-tenant mode). Users sign in with email and password only — no tenant picker. See [single-company-deployment-freeze-v1.md](docs/project/single-company-deployment-freeze-v1.md).
+
 > **🧊 Platform V1 Complete & Frozen (`v1.0.0`).** The Core Platform is the stable, feature-complete baseline for all future products. Its scope is **frozen** — maintained (fixes, security, dependency upgrades, docs, new theme adapters) but not expanded with product-specific features. New product value is built as **business modules** on top. See the [Governance](#platform-governance) section and the [Platform Freeze Policy](docs/governance/platform-freeze-policy.md).
 
 ---

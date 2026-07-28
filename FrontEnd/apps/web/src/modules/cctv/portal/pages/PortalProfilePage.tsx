@@ -12,7 +12,7 @@ export default function PortalProfilePage() {
           <div className="card border-0 shadow-sm h-100">
             <div className="card-body">
               <h2 className="h6 fw-semibold">Account profile</h2>
-              <p className="text-muted small">View avatar, tenant, and role assignments.</p>
+              <p className="text-muted small">View account details and role assignments.</p>
               <Link to={ROUTES.tenant.profile} className="btn btn-sm btn-outline-primary">
                 Open profile
               </Link>

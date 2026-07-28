@@ -53,6 +53,7 @@ const TenantProfilePage  = lazy(() => import('@/modules/tenant/pages/TenantProfi
 const TenantSettingsPage = lazy(() => import('@/modules/tenant/pages/TenantSettingsPage'));
 
 const UserListPage    = lazy(() => import('@/modules/users/pages/UserListPage'));
+const UserInvitePage  = lazy(() => import('@/modules/users/pages/UserInvitePage'));
 const UserProfilePage = lazy(() => import('@/modules/users/pages/UserProfilePage'));
 const NotificationPreferencesPage = lazy(
   () => import('@/modules/users/pages/NotificationPreferencesPage'),
@@ -154,6 +155,10 @@ const routes: RouteObject[] = [
               {
                 path: ROUTES.users.list,
                 element: <Page><UserListPage /></Page>,
+              },
+              {
+                path: ROUTES.users.invite,
+                element: <Page><UserInvitePage /></Page>,
               },
               {
                 path: ROUTES.users.profile,

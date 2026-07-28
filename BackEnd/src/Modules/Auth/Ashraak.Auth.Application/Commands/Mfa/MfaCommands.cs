@@ -29,7 +29,7 @@ public sealed record ConfirmMfaEnrollCommand(Guid UserId, Guid TenantId, string 
 internal sealed class ConfirmMfaEnrollCommandHandler(
     IAuthUserRepository users,
     ITotpService totp,
-    IUnitOfWork unitOfWork) : IRequestHandler<ConfirmMfaEnrollCommand, Result>
+    IAuthUnitOfWork unitOfWork) : IRequestHandler<ConfirmMfaEnrollCommand, Result>
 {
     public async Task<Result> Handle(ConfirmMfaEnrollCommand request, CancellationToken cancellationToken)
     {
@@ -52,7 +52,7 @@ public sealed record DisableMfaCommand(Guid UserId, Guid TenantId, string Code) 
 internal sealed class DisableMfaCommandHandler(
     IAuthUserRepository users,
     ITotpService totp,
-    IUnitOfWork unitOfWork) : IRequestHandler<DisableMfaCommand, Result>
+    IAuthUnitOfWork unitOfWork) : IRequestHandler<DisableMfaCommand, Result>
 {
     public async Task<Result> Handle(DisableMfaCommand request, CancellationToken cancellationToken)
     {
@@ -94,7 +94,7 @@ internal sealed class VerifyMfaChallengeCommandHandler(
     ICacheService cache,
     IAuthUserRepository users,
     ITotpService totp,
-    IUnitOfWork unitOfWork) : IRequestHandler<VerifyMfaChallengeCommand, Result<MfaChallengeVerifyResult>>
+    IAuthUnitOfWork unitOfWork) : IRequestHandler<VerifyMfaChallengeCommand, Result<MfaChallengeVerifyResult>>
 {
     public async Task<Result<MfaChallengeVerifyResult>> Handle(
         VerifyMfaChallengeCommand request,
