@@ -108,7 +108,7 @@ if command -v jq >/dev/null 2>&1; then
     name="$(jq -r ".mappings[$i].name" "$CONFIG")"
     mapfile -t codes < <(jq -r ".mappings[$i].codePaths[]" "$CONFIG")
     mapfile -t docs < <(jq -r ".mappings[$i].docPaths[]" "$CONFIG")
-    local code_hit=false
+    code_hit=false
     for p in "${codes[@]}"; do
       if path_changed "$p"; then code_hit=true; break; fi
     done
