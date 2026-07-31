@@ -88,6 +88,33 @@ From **VS Webdeploy** (status ON), copy into GitHub Secrets:
 
 Do **not** set `ConnectionStrings__Auth` / `__Tenant` / `__Users` / etc. — the app uses `DefaultConnection` for all PostgreSQL modules.
 
+### Fix HTTP 500.30 (app failed to start)
+
+That error means the process crashed during startup. Most common on this site:
+
+1. Missing **`Authentication__Jwt__SigningKey`** (required when `ASPNETCORE_ENVIRONMENT=Production`).
+2. Missing / wrong **`ConnectionStrings__DefaultConnection`** (must have **no** `Search Path`).
+3. Site **.NET Core Mode** not set for ASP.NET Core.
+
+**Check now (ADVANCE → Pool Manager → Environment Variables):**
+
+| Name | Example |
+|------|---------|
+| `ASPNETCORE_ENVIRONMENT` | `Production` |
+| `ConnectionStrings__DefaultConnection` | `Host=PG8001.site4now.net;Port=6432;Database=...;Username=...;Password=...;Pooling=false;` |
+| `Authentication__Jwt__SigningKey` | long random string (64+ chars) |
+| `Deployment__Mode` | `SingleTenant` |
+| `Deployment__TenantId` | `00000000-0000-0000-0000-000000000001` |
+| `Deployment__OrganizationName` | `Aarvii` |
+| `Notifications__Provider` | `console` |
+| `Notifications__TemplatesPath` | `Templates` |
+
+Then recycle the app pool / restart the site.
+
+**Read the real exception:** after the next deploy, open **FILES** → `logs\stdout_*.log` (stdout logging is enabled in `web.config`).
+
+On the site menu, turn **Detail Error** **ON** temporarily for clearer IIS messages.
+
 **Baked into `appsettings.Production.json`:**
 
 - `Caching:Provider` = `Memory`

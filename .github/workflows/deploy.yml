@@ -107,6 +107,8 @@ jobs:
         run: |
           # SmarterASP KB a2211: Self-Contained + win-x86 so the server
           # does not need a matching shared .NET runtime installed.
+          # OutOfProcess hosting is set in the project / web.config.
+          New-Item -ItemType Directory -Force -Path "$env:GITHUB_WORKSPACE/artifacts/site/logs" | Out-Null
           dotnet publish src/Host/Ashraak.Api/Ashraak.Api.csproj `
             -c Release `
             --no-restore `
