@@ -3,11 +3,15 @@
 #
 # Prerequisites:
 #   - .NET SDK 10 (see BackEnd/global.json)
-#   - PostgreSQL reachable at localhost:5432 (or POSTGRES_PORT from .env)
+#   - PostgreSQL reachable (local Docker or hosted)
 #
 # Usage:
 #   .\scripts\database\apply-migrations.ps1
 #   .\scripts\database\apply-migrations.ps1 -ConnectionString "Host=localhost;..."
+#
+# SmarterASP / PgBouncer (port 6432): do NOT put "Search Path=..." on the connection
+# string — the pooler rejects it (08P01 unsupported startup parameter: search_path).
+# Schemas are applied via HasDefaultSchema + MigrationsHistoryTable in each module.
 
 param(
     [string]$ConnectionString = "Host=localhost;Port=5432;Database=ashraak;Username=ashraak;Password=ashraak_dev"
@@ -17,33 +21,36 @@ $ErrorActionPreference = "Stop"
 $BackendRoot = Join-Path $PSScriptRoot "..\..\BackEnd"
 $StartupProject = Join-Path $BackendRoot "src\Host\Ashraak.Api\Ashraak.Api.csproj"
 
+# Strip Search Path if present (PgBouncer / SmarterASP port 6432 incompatible).
+$ConnectionString = [regex]::Replace(
+    $ConnectionString,
+    ";?\s*Search Path\s*=\s*[^;]*",
+    "",
+    [System.Text.RegularExpressions.RegexOptions]::IgnoreCase).TrimEnd(';')
+
 $MigrationProjects = @(
-    @{ Project = "src\Modules\Tenant\Ashraak.Tenant.Infrastructure\Ashraak.Tenant.Infrastructure.csproj"; SearchPath = "tenant" },
-    @{ Project = "src\Modules\Auth\Ashraak.Auth.Infrastructure\Ashraak.Auth.Infrastructure.csproj"; SearchPath = "auth" },
-    @{ Project = "src\Modules\Users\Ashraak.Users.Infrastructure\Ashraak.Users.Infrastructure.csproj"; SearchPath = "users" },
-    @{ Project = "src\Modules\Cctv\Lead\Ashraak.Cctv.Lead.Infrastructure\Ashraak.Cctv.Lead.Infrastructure.csproj"; SearchPath = "cctv_lead" },
-    @{ Project = "src\Modules\Cctv\Customer\Ashraak.Cctv.Customer.Infrastructure\Ashraak.Cctv.Customer.Infrastructure.csproj"; SearchPath = "cctv_customer" },
-    @{ Project = "src\Modules\Cctv\Amc\Ashraak.Cctv.Amc.Infrastructure\Ashraak.Cctv.Amc.Infrastructure.csproj"; SearchPath = "cctv_amc" },
-    @{ Project = "src\Modules\Cctv\Service\Ashraak.Cctv.Service.Infrastructure\Ashraak.Cctv.Service.Infrastructure.csproj"; SearchPath = "cctv_service" },
-    @{ Project = "src\Modules\Cctv\Engineer\Ashraak.Cctv.Engineer.Infrastructure\Ashraak.Cctv.Engineer.Infrastructure.csproj"; SearchPath = "cctv_engineer" },
-    @{ Project = "src\Modules\Cctv\Ticket\Ashraak.Cctv.Ticket.Infrastructure\Ashraak.Cctv.Ticket.Infrastructure.csproj"; SearchPath = "cctv_ticket" },
-    @{ Project = "src\Modules\Cctv\Invoice\Ashraak.Cctv.Invoice.Infrastructure\Ashraak.Cctv.Invoice.Infrastructure.csproj"; SearchPath = "cctv_invoice" }
+    @{ Project = "src\Modules\Tenant\Ashraak.Tenant.Infrastructure\Ashraak.Tenant.Infrastructure.csproj"; Schema = "tenant" },
+    @{ Project = "src\Modules\Auth\Ashraak.Auth.Infrastructure\Ashraak.Auth.Infrastructure.csproj"; Schema = "auth" },
+    @{ Project = "src\Modules\Users\Ashraak.Users.Infrastructure\Ashraak.Users.Infrastructure.csproj"; Schema = "users" },
+    @{ Project = "src\Modules\Cctv\Lead\Ashraak.Cctv.Lead.Infrastructure\Ashraak.Cctv.Lead.Infrastructure.csproj"; Schema = "cctv_lead" },
+    @{ Project = "src\Modules\Cctv\Customer\Ashraak.Cctv.Customer.Infrastructure\Ashraak.Cctv.Customer.Infrastructure.csproj"; Schema = "cctv_customer" },
+    @{ Project = "src\Modules\Cctv\Amc\Ashraak.Cctv.Amc.Infrastructure\Ashraak.Cctv.Amc.Infrastructure.csproj"; Schema = "cctv_amc" },
+    @{ Project = "src\Modules\Cctv\Service\Ashraak.Cctv.Service.Infrastructure\Ashraak.Cctv.Service.Infrastructure.csproj"; Schema = "cctv_service" },
+    @{ Project = "src\Modules\Cctv\Engineer\Ashraak.Cctv.Engineer.Infrastructure\Ashraak.Cctv.Engineer.Infrastructure.csproj"; Schema = "cctv_engineer" },
+    @{ Project = "src\Modules\Cctv\Ticket\Ashraak.Cctv.Ticket.Infrastructure\Ashraak.Cctv.Ticket.Infrastructure.csproj"; Schema = "cctv_ticket" },
+    @{ Project = "src\Modules\Cctv\Invoice\Ashraak.Cctv.Invoice.Infrastructure\Ashraak.Cctv.Invoice.Infrastructure.csproj"; Schema = "cctv_invoice" }
 )
 
 Push-Location $BackendRoot
 try {
     foreach ($entry in $MigrationProjects) {
         $projectPath = Join-Path $BackendRoot $entry.Project
-        $moduleConnection = if ($entry.SearchPath) {
-            "$ConnectionString;Search Path=$($entry.SearchPath)"
-        } else {
-            $ConnectionString
-        }
-        Write-Host "Applying migrations: $($entry.Project)" -ForegroundColor Cyan
+        Write-Host "Applying migrations: $($entry.Project) (schema=$($entry.Schema))" -ForegroundColor Cyan
+        # Same base connection for all modules — schema comes from EF model / history table.
         dotnet ef database update `
             --project $projectPath `
             --startup-project $StartupProject `
-            --connection $moduleConnection
+            --connection $ConnectionString
         if ($LASTEXITCODE -ne 0) {
             throw "Migration failed for $($entry.Project)"
         }
