@@ -1,0 +1,173 @@
+# Deploy to SmarterASP.NET (aarvii.in)
+#
+# Push to main:
+#   1. Apply EF Core migrations to hosted PostgreSQL
+#   2. Publish + Web Deploy API → api.aarvii.in
+#   3. Build + Web Deploy React SPA → aarvii.in
+#
+# Credentials: GitHub Secrets only (see DEPLOYMENT.md).
+# Official Web Deploy pattern: SmarterASP KB a2275.
+
+name: Deploy SmarterASP
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-smarterasp-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  database:
+    name: Apply EF migrations (PostgreSQL)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: BackEnd/global.json
+
+      - name: Install EF Core tools
+        run: dotnet tool install --global dotnet-ef --version 9.0.4
+
+      - name: Apply migrations
+        env:
+          POSTGRES_CONNECTION_STRING: ${{ secrets.POSTGRES_CONNECTION_STRING }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:POSTGRES_CONNECTION_STRING)) {
+            throw "Secret POSTGRES_CONNECTION_STRING is required."
+          }
+          ./scripts/database/apply-migrations.ps1 -ConnectionString $env:POSTGRES_CONNECTION_STRING
+
+  backend:
+    name: Build and Web Deploy API
+    needs: [database]
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: BackEnd/global.json
+
+      - name: Restore
+        working-directory: BackEnd
+        run: dotnet restore Ashraak.slnx
+
+      - name: Publish API
+        working-directory: BackEnd
+        run: |
+          dotnet publish src/Host/Ashraak.Api/Ashraak.Api.csproj `
+            -c Release `
+            --no-restore `
+            -o "$env:GITHUB_WORKSPACE/artifacts/api"
+
+      - name: Web Deploy API to SmarterASP.NET
+        env:
+          WEBSITE_NAME: ${{ secrets.SMARTERASP_API_WEBSITE_NAME }}
+          SERVER_COMPUTER_NAME: ${{ secrets.SMARTERASP_API_COMPUTER_NAME }}
+          SERVER_USERNAME: ${{ secrets.SMARTERASP_API_USERNAME }}
+          SERVER_PASSWORD: ${{ secrets.SMARTERASP_API_PASSWORD }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:WEBSITE_NAME) -or
+              [string]::IsNullOrWhiteSpace($env:SERVER_COMPUTER_NAME) -or
+              [string]::IsNullOrWhiteSpace($env:SERVER_USERNAME) -or
+              [string]::IsNullOrWhiteSpace($env:SERVER_PASSWORD)) {
+            throw "API Web Deploy secrets are incomplete. See DEPLOYMENT.md."
+          }
+
+          $msdeploy = @(
+            "C:\Program Files\IIS\Microsoft Web Deploy V3\msdeploy.exe",
+            "C:\Program Files (x86)\IIS\Microsoft Web Deploy V3\msdeploy.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+
+          if (-not $msdeploy) {
+            throw "msdeploy.exe not found on the runner."
+          }
+
+          $source = Join-Path $env:GITHUB_WORKSPACE "artifacts\api"
+          & $msdeploy `
+            -verb:sync `
+            "-source:contentPath=$source" `
+            "-dest:contentPath=$($env:WEBSITE_NAME),ComputerName=$($env:SERVER_COMPUTER_NAME),UserName=$($env:SERVER_USERNAME),Password=$($env:SERVER_PASSWORD),AuthType=Basic" `
+            -allowUntrusted `
+            -enableRule:AppOffline `
+            -enableRule:DoNotDeleteRule
+
+  frontend:
+    name: Build and Web Deploy SPA
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Enable pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@9 --activate
+
+      - name: Install dependencies
+        working-directory: FrontEnd
+        run: pnpm install --frozen-lockfile
+
+      - name: Production build
+        working-directory: FrontEnd
+        env:
+          VITE_API_BASE_URL: https://api.aarvii.in
+          VITE_API_VERSION: v1
+          VITE_APP_NAME: Aarvii
+        run: pnpm build
+
+      - name: Web Deploy SPA to SmarterASP.NET
+        env:
+          WEBSITE_NAME: ${{ secrets.SMARTERASP_FE_WEBSITE_NAME }}
+          SERVER_COMPUTER_NAME: ${{ secrets.SMARTERASP_FE_COMPUTER_NAME }}
+          SERVER_USERNAME: ${{ secrets.SMARTERASP_FE_USERNAME }}
+          SERVER_PASSWORD: ${{ secrets.SMARTERASP_FE_PASSWORD }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:WEBSITE_NAME) -or
+              [string]::IsNullOrWhiteSpace($env:SERVER_COMPUTER_NAME) -or
+              [string]::IsNullOrWhiteSpace($env:SERVER_USERNAME) -or
+              [string]::IsNullOrWhiteSpace($env:SERVER_PASSWORD)) {
+            throw "Frontend Web Deploy secrets are incomplete. See DEPLOYMENT.md."
+          }
+
+          $msdeploy = @(
+            "C:\Program Files\IIS\Microsoft Web Deploy V3\msdeploy.exe",
+            "C:\Program Files (x86)\IIS\Microsoft Web Deploy V3\msdeploy.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+
+          if (-not $msdeploy) {
+            throw "msdeploy.exe not found on the runner."
+          }
+
+          $source = Join-Path $env:GITHUB_WORKSPACE "FrontEnd\apps\web\dist"
+          if (-not (Test-Path $source)) {
+            throw "SPA dist folder not found at $source"
+          }
+
+          & $msdeploy `
+            -verb:sync `
+            "-source:contentPath=$source" `
+            "-dest:contentPath=$($env:WEBSITE_NAME),ComputerName=$($env:SERVER_COMPUTER_NAME),UserName=$($env:SERVER_USERNAME),Password=$($env:SERVER_PASSWORD),AuthType=Basic" `
+            -allowUntrusted `
+            -enableRule:AppOffline `
+            -enableRule:DoNotDeleteRule

@@ -65,6 +65,16 @@ Source: `BackEnd/.env.example`, `docker-compose.yml`, `appsettings.json`.
 | `VITE_API_VERSION` | `.env.development` | `v1` |
 | `VITE_APP_NAME` | `.env.development` | UI title |
 
+Production SPA build for Aarvii uses `VITE_API_BASE_URL=https://api.aarvii.in` (set in `.github/workflows/deploy.yml`).
+
+## Caching / Audit providers
+
+| Variable / key | Example | Purpose |
+|----------------|---------|---------|
+| `Caching__Provider` / `Caching:Provider` | `Redis` or `Memory` | Redis (default) or in-process memory when Redis is unavailable |
+| `Audit__Provider` / `Audit:Provider` | `Mongo` or `Null` | Mongo audit store (default) or no-op when Mongo is unavailable |
+| `Cors__AllowedOrigins__0` | `https://aarvii.in` | Extra browser origins allowed to call the API (with credentials) |
+
 ## Deployment (single company per stack)
 
 | Variable | Example | Read by | Purpose |

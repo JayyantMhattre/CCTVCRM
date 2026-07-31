@@ -64,10 +64,24 @@ GET /health/ready → 200
 Build with production API URL:
 
 ```bash
-VITE_API_BASE_URL=https://api.example.com pnpm build
+VITE_API_BASE_URL=https://api.aarvii.in pnpm build
 ```
 
-Serve `dist/` with cache headers; SPA fallback to `index.html`.
+Serve `dist/` with cache headers; SPA fallback to `index.html` (IIS `web.config` for SmarterASP).
+
+---
+
+## SmarterASP.NET production (aarvii.in)
+
+Production hosting for Aarvii is **SmarterASP.NET** (Web Deploy), not Docker:
+
+- SPA: `https://aarvii.in`
+- API: `https://api.aarvii.in`
+- DB: PostgreSQL (EF migrations on every `main` push)
+
+Full secrets, panel setup, and pipeline docs: **[DEPLOYMENT.md](../../DEPLOYMENT.md)** at the repository root.
+
+Docker Compose remains the **local** development path (see below).
 
 ---
 
@@ -97,5 +111,6 @@ Reference: [single-company-deployment-freeze-v1.md](../project/single-company-de
 
 ## Related
 
+- [DEPLOYMENT.md](../../DEPLOYMENT.md) — SmarterASP.NET (aarvii.in) Web Deploy CI/CD
 - [environment-variables.md](../getting-started/environment-variables.md)
 - [documentation-governance.md](../documentation-governance.md)

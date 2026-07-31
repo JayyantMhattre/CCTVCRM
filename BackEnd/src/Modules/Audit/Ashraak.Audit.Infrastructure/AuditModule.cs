@@ -13,47 +13,75 @@ namespace Ashraak.Audit.Infrastructure;
 
 /// <summary>
 /// DI composition root for the Audit module.
-/// Registers the MongoDB client/database, async audit queue, background writer,
-/// audit capture services, EF interceptors, and MediatR handlers.
+/// Registers either MongoDB persistence (<c>Audit:Provider=Mongo</c>, default) or a
+/// no-op provider (<c>Audit:Provider=Null</c>) for hosts without MongoDB.
 /// </summary>
-/// <remarks>
-/// Called once from <c>Ashraak.Api.Program</c>. The <see cref="IMongoClient"/> and
-/// <see cref="IMongoDatabase"/> are registered as singletons because MongoDB's driver
-/// is fully thread-safe and designed for long-lived connections.
-/// </remarks>
 public static class AuditModule
 {
+    /// <summary>Configuration section for audit provider selection.</summary>
+    public const string SectionName = "Audit";
+
+    /// <summary>Provider value that persists to MongoDB.</summary>
+    public const string ProviderMongo = "Mongo";
+
+    /// <summary>Provider value that discards writes and returns empty reads.</summary>
+    public const string ProviderNull = "Null";
+
+    /// <summary>
+    /// Returns <see langword="true"/> when configuration selects the no-op audit provider.
+    /// </summary>
+    /// <param name="configuration">Application configuration.</param>
+    public static bool IsNullProvider(IConfiguration configuration)
+    {
+        ArgumentNullException.ThrowIfNull(configuration);
+        var provider = configuration[$"{SectionName}:Provider"];
+        return string.Equals(provider, ProviderNull, StringComparison.OrdinalIgnoreCase);
+    }
+
     /// <summary>
     /// Registers all Audit module services with the DI container.
     /// </summary>
     /// <param name="services">The service collection to register into.</param>
     /// <param name="configuration">
-    /// Application configuration used to read <c>ConnectionStrings:MongoDB</c>.
-    /// The database name is derived from the connection string; defaults to <c>"ashraak_audit"</c>.
+    /// Application configuration used to read <c>Audit:Provider</c> and
+    /// <c>ConnectionStrings:MongoDB</c> when Mongo is selected.
     /// </param>
     /// <returns>The same <paramref name="services"/> for chaining.</returns>
-    /// <exception cref="InvalidOperationException">Thrown when the MongoDB connection string is absent.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when Mongo is selected and the MongoDB connection string is absent.
+    /// </exception>
     public static IServiceCollection AddAuditModule(
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("MongoDB")
-            ?? throw new InvalidOperationException("MongoDB connection string 'MongoDB' is required.");
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
 
-        var mongoUrl = new MongoUrl(connectionString);
-        var mongoClient = new MongoClient(mongoUrl);
-        var database = mongoClient.GetDatabase(mongoUrl.DatabaseName ?? "ashraak_audit");
+        if (IsNullProvider(configuration))
+        {
+            services.AddSingleton<IAuditService, NullAuditService>();
+            services.AddScoped<Application.Abstractions.IAuditReadService, NullAuditReadService>();
+        }
+        else
+        {
+            var connectionString = configuration.GetConnectionString("MongoDB")
+                ?? throw new InvalidOperationException(
+                    "ConnectionStrings:MongoDB is required when Audit:Provider is Mongo (default).");
 
-        services.AddSingleton<IMongoClient>(mongoClient);
-        services.AddSingleton(database);
+            var mongoUrl = new MongoUrl(connectionString);
+            var mongoClient = new MongoClient(mongoUrl);
+            var database = mongoClient.GetDatabase(mongoUrl.DatabaseName ?? "ashraak_audit");
 
-        EnsureIndexes(database);
+            services.AddSingleton<IMongoClient>(mongoClient);
+            services.AddSingleton(database);
 
-        // Queue + background worker provide async/non-blocking audit persistence.
-        services.AddSingleton<IAuditWriteQueue, AuditWriteQueue>();
-        services.AddSingleton<IAuditService, AuditRepository>();
-        services.AddScoped<Application.Abstractions.IAuditReadService, AuditReadService>();
-        services.AddHostedService<AuditMongoWriterHostedService>();
+            EnsureIndexes(database);
+
+            services.AddSingleton<IAuditWriteQueue, AuditWriteQueue>();
+            services.AddSingleton<IAuditService, AuditRepository>();
+            services.AddScoped<Application.Abstractions.IAuditReadService, AuditReadService>();
+            services.AddHostedService<AuditMongoWriterHostedService>();
+        }
 
         // Register as generic EF interceptor so feature modules can attach it
         // without directly referencing Audit infrastructure types.

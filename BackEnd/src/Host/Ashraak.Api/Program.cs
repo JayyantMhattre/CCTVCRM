@@ -4,7 +4,9 @@ using Ashraak.ApiKeys.Infrastructure.Middleware;
 using Ashraak.Api.Infrastructure;
 using Ashraak.Api.Middleware;
 using Ashraak.Audit.Api.Middleware;
+using Ashraak.Audit.Infrastructure;
 using Ashraak.Auth.Api.Middleware;
+using Ashraak.Caching.Redis;
 using Ashraak.SharedKernel.Interfaces;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
@@ -24,15 +26,22 @@ try
 
     // ─── Serilog ─────────────────────────────────────────────────────────────
     // Full structured logging — reads from appsettings.json Serilog section,
-    // enriches every log line with machine name and thread id, and ships to
-    // a local Seq instance for development.
+    // enriches every log line with machine name and thread id.
+    // Seq is optional: only wired when Seq:Url is configured.
     builder.Host.UseSerilog((context, config) =>
+    {
         config.ReadFrom.Configuration(context.Configuration)
               .Enrich.FromLogContext()
               .Enrich.WithMachineName()
               .Enrich.WithThreadId()
-              .WriteTo.Console()
-              .WriteTo.Seq(context.Configuration["Seq:Url"] ?? "http://localhost:5341"));
+              .WriteTo.Console();
+
+        var seqUrl = context.Configuration["Seq:Url"];
+        if (!string.IsNullOrWhiteSpace(seqUrl))
+        {
+            config.WriteTo.Seq(seqUrl);
+        }
+    });
 
     // ─── Core Infrastructure ──────────────────────────────────────────────────
     // Cross-cutting host services shared by all modules.
@@ -82,7 +91,17 @@ try
     //   • JWT Bearer security scheme (lock icon in Scalar UI)
     builder.Services.AddOpenApiDocs();
 
-    // ─── CORS (development — browser calls API on host port 8080 directly) ───
+    // ─── CORS ─────────────────────────────────────────────────────────────────
+    // Local Vite (localhost:3000) always allowed for development.
+    // Production SPA origins come from Cors:AllowedOrigins (e.g. https://aarvii.in).
+    var configuredCorsOrigins = builder.Configuration
+        .GetSection("Cors:AllowedOrigins")
+        .GetChildren()
+        .Select(c => c.Value)
+        .Where(v => !string.IsNullOrWhiteSpace(v))
+        .Select(v => v!)
+        .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
     builder.Services.AddCors(options =>
     {
         options.AddDefaultPolicy(policy =>
@@ -98,8 +117,12 @@ try
                         return false;
                     }
 
-                    return uri.Port == 3000
-                        && uri.Host is "localhost" or "127.0.0.1" or "::1";
+                    if (uri.Port == 3000 && uri.Host is "localhost" or "127.0.0.1" or "::1")
+                    {
+                        return true;
+                    }
+
+                    return configuredCorsOrigins.Contains(origin);
                 })
                 .AllowAnyHeader()
                 .AllowAnyMethod()
@@ -155,23 +178,31 @@ try
 
     // ─── Health Checks ────────────────────────────────────────────────────────
     // /health/live  — responds once the process is up (liveness probe).
-    // /health/ready — responds once all dependencies are reachable (readiness probe).
-    builder.Services.AddHealthChecks()
+    // /health/ready — Postgres always; Redis/Mongo only when those providers are enabled.
+    var healthChecks = builder.Services.AddHealthChecks()
         .AddNpgSql(
             connectionString: builder.Configuration.GetConnectionString("DefaultConnection") ?? string.Empty,
             name:             "postgres",
             tags:             ["ready", "db"])
-        .AddRedis(
+        .AddPlatformHealthChecks();
+
+    if (!CachingModule.IsMemoryProvider(builder.Configuration))
+    {
+        healthChecks.AddRedis(
             redisConnectionString: builder.Configuration.GetConnectionString("Redis") ?? string.Empty,
             name:                  "redis",
-            tags:                  ["ready"])
+            tags:                  ["ready"]);
+    }
+
+    if (!AuditModule.IsNullProvider(builder.Configuration))
+    {
         // AspNetCore.HealthChecks.MongoDb 9.x removed the connection-string overload.
-        // IMongoClient is registered as a singleton by AddAuditModule, so we resolve it here.
-        .AddMongoDb(
+        // IMongoClient is registered as a singleton by AddAuditModule when Provider=Mongo.
+        healthChecks.AddMongoDb(
             clientFactory: sp => sp.GetRequiredService<MongoDB.Driver.IMongoClient>(),
             name:          "mongodb",
-            tags:          ["ready"])
-        .AddPlatformHealthChecks();
+            tags:          ["ready"]);
+    }
 
     // ═════════════════════════════════════════════════════════════════════════
     var app = builder.Build();
@@ -202,8 +233,7 @@ try
     app.UseCorrelationMiddleware();
     app.UseSerilogRequestLogging();
 
-    if (app.Environment.IsDevelopment())
-        app.UseCors();
+    app.UseCors();
 
     app.UseRateLimitingMiddleware();
 
@@ -241,7 +271,7 @@ try
     // ─── Health Check Endpoints ───────────────────────────────────────────────
     // /health — all checks (structured JSON)
     // /health/live — liveness (process up)
-    // /health/ready — readiness (postgres, redis, mongodb, notifications, outbox)
+    // /health/ready — readiness (postgres, optional redis/mongodb, notifications, outbox)
     app.MapPlatformHealthChecks();
 
     await app.RunAsync();

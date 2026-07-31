@@ -1,0 +1,38 @@
+---
+description: EF Core migrations are the only allowed production DB schema change path
+globs: ["**/Migrations/**/*.cs", "scripts/database/**/*", "**/*DbContext*.cs", "**/*.sql"]
+alwaysApply: true
+---
+
+# Database migrations (SmarterASP / PostgreSQL)
+
+## Mandatory pattern
+
+- **All** production schema changes ship as **EF Core migrations** in the owning module’s `Infrastructure/Migrations` folder.
+- Migrations are applied **only** via `scripts/database/apply-migrations.ps1` (or the matching `.sh` wrapper) — locally and in CI (`.github/workflows/deploy.yml` database job on every push to `main`).
+- Register any **new** module with migrations in `scripts/database/apply-migrations.ps1` (`$MigrationProjects` + correct `Search Path` schema). Omitting this breaks auto-deploy.
+
+## Allowed
+
+- `dotnet ef migrations add <Name> --project <Module.Infrastructure> --startup-project BackEnd/src/Host/Ashraak.Api`
+- Idempotent EF migrations (safe to re-run via `database update`)
+- Local bootstrap helpers under `scripts/database/` that create schemas/roles for **dev only**
+
+## Forbidden for production deploy
+
+- Ad-hoc `.sql` scripts that create/alter/drop production schema outside EF migrations
+- Destructive drop/recreate of tables as a “migration shortcut”
+- Hand-applied schema on SmarterASP that is not checked into the repo as an EF migration
+- Skipping the deploy workflow database job or bypassing `apply-migrations.ps1` for prod
+
+## SQL files in the repo
+
+- Keep seed/test SQL (e.g. `scripts/test-data/`) out of the production deploy path unless explicitly documented and non-destructive.
+- Do not introduce a parallel “SQL Server script deploy” pipeline — this product uses **PostgreSQL** + EF Core.
+
+## Checklist for every DB change PR
+
+1. EF migration added under the correct module
+2. `apply-migrations.ps1` updated if a **new** migration project/schema was introduced
+3. Verified locally: `.\scripts\database\apply-migrations.ps1`
+4. Docs updated only if connection strings / schemas / new modules changed
