@@ -47,11 +47,31 @@ From **VS Webdeploy** (status ON), copy into GitHub Secrets:
 | Username `aarviient-001` | `SMARTERASP_USERNAME` |
 | Password (Modify) | `SMARTERASP_PASSWORD` |
 
-### PostgreSQL
+### PostgreSQL (required before `POSTGRES_CONNECTION_STRING`)
 
-1. Create a PostgreSQL database.
-2. Allow remote access for GitHub Actions migrations (or as documented by SmarterASP).
-3. Ensure schemas can be created (or pre-create them) — see `scripts/database/bootstrap-local-db.ps1` for local reference.
+**Yes — create the database in SmarterASP first.** The GitHub secret only points at an existing DB; it does not create one.
+
+1. Control panel → **DATABASES** → **PostgreSQL** → **Create** database (name/user/password are assigned by the panel).
+2. Open **Connection String Examples** / pgAdmin / Webconnect and note host, port, database, username, password.
+3. Enable **remote connect** if the panel offers it (needed so GitHub Actions can run migrations).
+4. Run schema bootstrap once (creates empty module schemas only):
+
+   File: [`scripts/database/init-hosted-schemas.sql`](scripts/database/init-hosted-schemas.sql)
+
+   Run it in pgAdmin / Webconnect against your new database.
+
+5. Set GitHub secret `POSTGRES_CONNECTION_STRING` (Npgsql format, **no** `Search Path`):
+
+   ```text
+   Host=YOUR_PG_HOST;Port=5432;Database=YOUR_DB;Username=YOUR_USER;Password=YOUR_PASSWORD;SSL Mode=Require
+   ```
+
+   (Add `SSL Mode=Require` if SmarterASP requires SSL — common on shared hosting.)
+
+6. Deploy workflow **database** job runs EF migrations and creates **all tables**.
+7. After first successful migration, optionally run [`scripts/database/seed-hosted-tenant.sql`](scripts/database/seed-hosted-tenant.sql) once (Aarvii company row).
+
+**Do not** hand-write a full table DDL dump. Tables must come from EF migrations (`apply-migrations.ps1`) so they stay in sync with the app.
 
 ### Application settings (Environment Variables on this site)
 
