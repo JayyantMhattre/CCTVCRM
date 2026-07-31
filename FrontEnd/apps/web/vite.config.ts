@@ -20,7 +20,7 @@ export default defineConfig({
   },
 
   optimizeDeps: {
-    include: ['react', 'react-dom', 'react-router-dom', 'react/jsx-runtime'],
+    include: ['react', 'react-dom', 'react-router', 'react-router/dom', 'react-router-dom', 'react/jsx-runtime'],
   },
 
   server: {
