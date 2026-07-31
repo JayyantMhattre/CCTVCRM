@@ -1,3 +1,4 @@
+﻿using Ashraak.BuildingBlocks.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
@@ -9,9 +10,10 @@ public sealed class InvoiceDbContextFactory : IDesignTimeDbContextFactory<Invoic
     public InvoiceDbContext CreateDbContext(string[] args)
     {
         var optionsBuilder = new DbContextOptionsBuilder<InvoiceDbContext>();
-        optionsBuilder.UseNpgsql(
-            "Host=localhost;Port=5432;Database=ashraak;Username=postgres;Password=postgres",
-            npgsql => npgsql.MigrationsHistoryTable("__ef_migrations_history", "cctv_invoice"));
+        optionsBuilder.UseNpgsql(DesignTimePostgres.ResolveConnectionString(), npgsql =>
+        {
+            npgsql.MigrationsHistoryTable("__ef_migrations_history", "cctv_invoice");
+        });
 
         return new InvoiceDbContext(optionsBuilder.Options);
     }

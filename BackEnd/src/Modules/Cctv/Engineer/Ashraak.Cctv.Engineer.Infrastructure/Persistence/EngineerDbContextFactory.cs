@@ -1,3 +1,4 @@
+﻿using Ashraak.BuildingBlocks.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
@@ -8,11 +9,8 @@ public sealed class EngineerDbContextFactory : IDesignTimeDbContextFactory<Engin
 {
     public EngineerDbContext CreateDbContext(string[] args)
     {
-        var connectionString = Environment.GetEnvironmentVariable("ENGINEER_MIGRATION_CONNECTION")
-            ?? "Host=localhost;Port=5432;Database=ashraak;Username=postgres;Password=postgres";
-
         var optionsBuilder = new DbContextOptionsBuilder<EngineerDbContext>();
-        optionsBuilder.UseNpgsql(connectionString, npgsql =>
+        optionsBuilder.UseNpgsql(DesignTimePostgres.ResolveConnectionString(), npgsql =>
         {
             npgsql.MigrationsHistoryTable("__ef_migrations_history", "cctv_engineer");
         });

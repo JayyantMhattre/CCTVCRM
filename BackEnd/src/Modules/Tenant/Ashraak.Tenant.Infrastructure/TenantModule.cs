@@ -30,8 +30,7 @@ public static class TenantModule
     /// </summary>
     /// <param name="services">The service collection to register into.</param>
     /// <param name="configuration">
-    /// Application configuration used to resolve the <c>ConnectionStrings:Tenant</c>
-    /// or <c>ConnectionStrings:DefaultConnection</c> value.
+    /// Application configuration used to resolve <c>ConnectionStrings:DefaultConnection</c>.
     /// </param>
     /// <returns>The same <paramref name="services"/> for chaining.</returns>
     /// <exception cref="InvalidOperationException">Thrown when no database connection string is configured.</exception>

@@ -25,8 +25,7 @@ public static class UsersModule
     /// </summary>
     /// <param name="services">The service collection to register into.</param>
     /// <param name="configuration">
-    /// Application configuration used to resolve <c>ConnectionStrings:Users</c>
-    /// or <c>ConnectionStrings:DefaultConnection</c>.
+    /// Application configuration used to resolve <c>ConnectionStrings:DefaultConnection</c>.
     /// </param>
     /// <returns>The same <paramref name="services"/> for chaining.</returns>
     /// <exception cref="InvalidOperationException">Thrown when no connection string is configured.</exception>

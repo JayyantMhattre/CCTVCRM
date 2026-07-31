@@ -30,23 +30,36 @@ internal sealed class WebhookEventDefinitionSeeder(
 
     public async Task StartAsync(CancellationToken cancellationToken)
     {
-        using var scope = scopeFactory.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<WebhooksDbContext>();
-        var store = scope.ServiceProvider.GetRequiredService<IWebhookEventDefinitionStore>();
-
-        await context.Database.EnsureCreatedAsync(cancellationToken);
-
-        foreach (var (eventName, description) in FoundationEvents)
+        try
         {
-            var existing = await store.GetByEventNameAsync(eventName, cancellationToken);
-            if (existing is not null)
-                continue;
+            using var scope = scopeFactory.CreateScope();
+            var context = scope.ServiceProvider.GetRequiredService<WebhooksDbContext>();
+            var store = scope.ServiceProvider.GetRequiredService<IWebhookEventDefinitionStore>();
 
-            store.Add(WebhookEventDefinition.Seed(eventName, description));
-            logger.LogInformation("Seeded webhook event definition: {EventName}", eventName);
+            // Prefer migrations over EnsureCreated (EnsureCreated is a no-op when the DB already exists).
+            await context.Database.MigrateAsync(cancellationToken);
+
+            foreach (var (eventName, description) in FoundationEvents)
+            {
+                var existing = await store.GetByEventNameAsync(eventName, cancellationToken);
+                if (existing is not null)
+                {
+                    continue;
+                }
+
+                store.Add(WebhookEventDefinition.Seed(eventName, description));
+                logger.LogInformation("Seeded webhook event definition: {EventName}", eventName);
+            }
+
+            await context.SaveChangesAsync(cancellationToken);
         }
-
-        await context.SaveChangesAsync(cancellationToken);
+        catch (Exception ex)
+        {
+            // Never block host startup on catalog seed (e.g. migrations not applied yet).
+            logger.LogError(
+                ex,
+                "Webhook event definition seed failed. Apply webhooks EF migrations and restart.");
+        }
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;

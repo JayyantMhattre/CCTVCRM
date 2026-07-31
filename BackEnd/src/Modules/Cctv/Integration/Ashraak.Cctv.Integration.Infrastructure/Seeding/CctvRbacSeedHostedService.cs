@@ -33,8 +33,16 @@ internal sealed class CctvRbacSeedHostedService(
             return;
         }
 
-        await using var scope = serviceProvider.CreateAsyncScope();
-        await SeedAsync(connectionString, cancellationToken);
+        try
+        {
+            await using var scope = serviceProvider.CreateAsyncScope();
+            await SeedAsync(connectionString, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            // Never block host startup on RBAC seed (e.g. tables not migrated yet).
+            logger.LogError(ex, "CCTV RBAC seed failed. Apply auth/tenant migrations and restart.");
+        }
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;

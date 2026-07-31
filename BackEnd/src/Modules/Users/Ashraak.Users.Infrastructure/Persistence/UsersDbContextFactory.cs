@@ -1,3 +1,4 @@
+using Ashraak.BuildingBlocks.Infrastructure.Persistence;
 using Ashraak.SharedKernel.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
@@ -9,11 +10,8 @@ public sealed class UsersDbContextFactory : IDesignTimeDbContextFactory<UsersDbC
 {
     public UsersDbContext CreateDbContext(string[] args)
     {
-        var connectionString = Environment.GetEnvironmentVariable("USERS_MIGRATION_CONNECTION")
-            ?? "Host=localhost;Port=5432;Database=ashraak;Username=ashraak;Password=ashraak_dev";
-
         var optionsBuilder = new DbContextOptionsBuilder<UsersDbContext>();
-        optionsBuilder.UseNpgsql(connectionString, npgsql =>
+        optionsBuilder.UseNpgsql(DesignTimePostgres.ResolveConnectionString(), npgsql =>
         {
             npgsql.MigrationsHistoryTable("__ef_migrations_history", "users");
         });

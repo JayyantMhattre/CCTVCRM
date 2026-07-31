@@ -95,6 +95,7 @@ That error means the process crashed during startup. Most common on this site:
 1. Missing **`Authentication__Jwt__SigningKey`** (required when `ASPNETCORE_ENVIRONMENT=Production`).
 2. Missing / wrong **`ConnectionStrings__DefaultConnection`** (must have **no** `Search Path`).
 3. Site **.NET Core Mode** not set for ASP.NET Core.
+4. Missing module tables (e.g. webhooks) — ensure the latest deploy ran `apply-migrations.ps1` (includes Files, Webhooks, ApiKeys, and CCTV).
 
 **Check now (ADVANCE → Pool Manager → Environment Variables):**
 

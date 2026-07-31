@@ -12,6 +12,7 @@
 # SmarterASP / PgBouncer (port 6432): do NOT put "Search Path=..." on the connection
 # string — the pooler rejects it (08P01 unsupported startup parameter: search_path).
 # Schemas are applied via HasDefaultSchema + MigrationsHistoryTable in each module.
+# Use one connection string only (ConnectionStrings:DefaultConnection).
 
 param(
     [string]$ConnectionString = "Host=localhost;Port=5432;Database=ashraak;Username=ashraak;Password=ashraak_dev"
@@ -32,6 +33,9 @@ $MigrationProjects = @(
     @{ Project = "src\Modules\Tenant\Ashraak.Tenant.Infrastructure\Ashraak.Tenant.Infrastructure.csproj"; Schema = "tenant" },
     @{ Project = "src\Modules\Auth\Ashraak.Auth.Infrastructure\Ashraak.Auth.Infrastructure.csproj"; Schema = "auth" },
     @{ Project = "src\Modules\Users\Ashraak.Users.Infrastructure\Ashraak.Users.Infrastructure.csproj"; Schema = "users" },
+    @{ Project = "src\Modules\Files\Ashraak.Files.Infrastructure\Ashraak.Files.Infrastructure.csproj"; Schema = "files" },
+    @{ Project = "src\Modules\Webhooks\Ashraak.Webhooks.Infrastructure\Ashraak.Webhooks.Infrastructure.csproj"; Schema = "webhooks" },
+    @{ Project = "src\Modules\ApiKeys\Ashraak.ApiKeys.Infrastructure\Ashraak.ApiKeys.Infrastructure.csproj"; Schema = "apikeys" },
     @{ Project = "src\Modules\Cctv\Lead\Ashraak.Cctv.Lead.Infrastructure\Ashraak.Cctv.Lead.Infrastructure.csproj"; Schema = "cctv_lead" },
     @{ Project = "src\Modules\Cctv\Customer\Ashraak.Cctv.Customer.Infrastructure\Ashraak.Cctv.Customer.Infrastructure.csproj"; Schema = "cctv_customer" },
     @{ Project = "src\Modules\Cctv\Amc\Ashraak.Cctv.Amc.Infrastructure\Ashraak.Cctv.Amc.Infrastructure.csproj"; Schema = "cctv_amc" },

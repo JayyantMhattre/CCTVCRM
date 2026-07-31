@@ -1,3 +1,4 @@
+﻿using Ashraak.BuildingBlocks.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
@@ -9,9 +10,10 @@ public sealed class AmcDbContextFactory : IDesignTimeDbContextFactory<AmcDbConte
     public AmcDbContext CreateDbContext(string[] args)
     {
         var optionsBuilder = new DbContextOptionsBuilder<AmcDbContext>();
-        optionsBuilder.UseNpgsql(
-            "Host=localhost;Port=5432;Database=ashraak;Username=postgres;Password=postgres",
-            npgsql => npgsql.MigrationsHistoryTable("__ef_migrations_history", "cctv_amc"));
+        optionsBuilder.UseNpgsql(DesignTimePostgres.ResolveConnectionString(), npgsql =>
+        {
+            npgsql.MigrationsHistoryTable("__ef_migrations_history", "cctv_amc");
+        });
 
         return new AmcDbContext(optionsBuilder.Options);
     }

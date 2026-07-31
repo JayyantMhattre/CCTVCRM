@@ -45,51 +45,12 @@ services:
       Deployment__TenantId: ${DEPLOYMENT_TENANT_ID:-00000000-0000-0000-0000-000000000001}
       Deployment__OrganizationName: ${DEPLOYMENT_ORGANIZATION_NAME:-Aarvii}
 
-      # ── PostgreSQL connection strings ─────────────────────────────────────
-      # ASP.NET Core configuration system maps SECTION__KEY env vars to
-      # nested JSON keys, so ConnectionStrings__Auth → ConnectionStrings:Auth.
-      # All modules share the same PostgreSQL instance but use separate schemas.
+      # ── PostgreSQL (one connection; schemas via EF HasDefaultSchema) ─────
       ConnectionStrings__DefaultConnection: >-
         Host=${POSTGRES_HOST:-postgres};Port=5432;
         Database=${POSTGRES_DB:-ashraak};
         Username=${POSTGRES_USER:-ashraak};
         Password=${POSTGRES_PASSWORD};
-      ConnectionStrings__Auth: >-
-        Host=${POSTGRES_HOST:-postgres};Port=5432;
-        Database=${POSTGRES_DB:-ashraak};
-        Username=${POSTGRES_USER:-ashraak};
-        Password=${POSTGRES_PASSWORD};
-        Search Path=auth
-      ConnectionStrings__Tenant: >-
-        Host=${POSTGRES_HOST:-postgres};Port=5432;
-        Database=${POSTGRES_DB:-ashraak};
-        Username=${POSTGRES_USER:-ashraak};
-        Password=${POSTGRES_PASSWORD};
-        Search Path=tenant
-      ConnectionStrings__Users: >-
-        Host=${POSTGRES_HOST:-postgres};Port=5432;
-        Database=${POSTGRES_DB:-ashraak};
-        Username=${POSTGRES_USER:-ashraak};
-        Password=${POSTGRES_PASSWORD};
-        Search Path=users
-      ConnectionStrings__Files: >-
-        Host=${POSTGRES_HOST:-postgres};Port=5432;
-        Database=${POSTGRES_DB:-ashraak};
-        Username=${POSTGRES_USER:-ashraak};
-        Password=${POSTGRES_PASSWORD};
-        Search Path=files
-      ConnectionStrings__Webhooks: >-
-        Host=${POSTGRES_HOST:-postgres};Port=5432;
-        Database=${POSTGRES_DB:-ashraak};
-        Username=${POSTGRES_USER:-ashraak};
-        Password=${POSTGRES_PASSWORD};
-        Search Path=webhooks
-      ConnectionStrings__ApiKeys: >-
-        Host=${POSTGRES_HOST:-postgres};Port=5432;
-        Database=${POSTGRES_DB:-ashraak};
-        Username=${POSTGRES_USER:-ashraak};
-        Password=${POSTGRES_PASSWORD};
-        Search Path=apikeys
 
       # ── Redis ──────────────────────────────────────────────────────────────
       ConnectionStrings__Redis: >-
