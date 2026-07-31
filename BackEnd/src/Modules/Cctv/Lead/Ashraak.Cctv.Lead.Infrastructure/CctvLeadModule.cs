@@ -1,4 +1,4 @@
-﻿using Ashraak.Cctv.Lead.Application.Abstractions;
+using Ashraak.Cctv.Lead.Application.Abstractions;
 using Ashraak.Cctv.Lead.Domain.Repositories;
 using Ashraak.Cctv.Lead.Infrastructure.Persistence.Repositories;
 using Ashraak.Cctv.Lead.Infrastructure.Services;
@@ -20,9 +20,8 @@ public static class CctvLeadModule
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("Lead")
-            ?? configuration.GetConnectionString("DefaultConnection")
-            ?? throw new InvalidOperationException("Lead database connection string is required.");
+        var connectionString = configuration.GetConnectionString("DefaultConnection")
+            ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is required.");
 
         services.AddDbContext<Persistence.LeadDbContext>((sp, options) =>
         {

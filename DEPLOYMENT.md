@@ -66,7 +66,7 @@ From **VS Webdeploy** (status ON), copy into GitHub Secrets:
    Host=YOUR_PG_HOST;Port=6432;Database=YOUR_DB;Username=YOUR_USER;Password=YOUR_PASSWORD;Pooling=false;
    ```
 
-   **Important (SmarterASP):** Port `6432` is typically PgBouncer. It rejects `Search Path=...` in the connection string (`unsupported startup parameter: search_path`). Use the **same** connection string for every `ConnectionStrings__*` env var — **do not** append `Search Path`. Each module already targets its schema via EF `HasDefaultSchema`.
+   **Important (SmarterASP):** Port `6432` is typically PgBouncer. Do **not** put `Search Path=...` on the connection string. Modules use EF `HasDefaultSchema` instead.
 
 6. Deploy workflow **database** job runs EF migrations and creates **all tables**.
 7. After first successful migration, optionally run [`scripts/database/seed-hosted-tenant.sql`](scripts/database/seed-hosted-tenant.sql) once (Aarvii company row).
@@ -78,17 +78,15 @@ From **VS Webdeploy** (status ON), copy into GitHub Secrets:
 | Variable | Notes |
 |----------|--------|
 | `ASPNETCORE_ENVIRONMENT` | `Production` |
-| `ConnectionStrings__DefaultConnection` | Hosted Postgres (no Search Path) |
-| `ConnectionStrings__Auth` | **Same string as Default** (no Search Path — PgBouncer) |
-| `ConnectionStrings__Tenant` | **Same string as Default** |
-| `ConnectionStrings__Users` | **Same string as Default** |
-| `ConnectionStrings__Files` / `Webhooks` / `ApiKeys` | **Same string as Default** |
+| `ConnectionStrings__DefaultConnection` | **Only** Postgres connection string needed (no Search Path) |
 | `Authentication__Jwt__SigningKey` or `OpenIddict__SigningKey` | **Required** in Production |
 | `Deployment__Mode` | `SingleTenant` |
 | `Deployment__TenantId` | Fixed company GUID |
 | `Deployment__OrganizationName` | e.g. `Aarvii` |
 | `Notifications__Provider` | e.g. `smtp` or `console` |
 | `Notifications__TemplatesPath` | `Templates` |
+
+Do **not** set `ConnectionStrings__Auth` / `__Tenant` / `__Users` / etc. — the app uses `DefaultConnection` for all PostgreSQL modules.
 
 **Baked into `appsettings.Production.json`:**
 

@@ -1,4 +1,4 @@
-﻿using Ashraak.Cctv.Customer.Application.Abstractions;
+using Ashraak.Cctv.Customer.Application.Abstractions;
 using Ashraak.Cctv.Customer.Domain.Repositories;
 using Ashraak.Cctv.Customer.Infrastructure.Persistence.Repositories;
 using Ashraak.Cctv.Customer.Infrastructure.Services;
@@ -20,9 +20,8 @@ public static class CctvCustomerModule
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("Customer")
-            ?? configuration.GetConnectionString("DefaultConnection")
-            ?? throw new InvalidOperationException("Customer database connection string is required.");
+        var connectionString = configuration.GetConnectionString("DefaultConnection")
+            ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is required.");
 
         services.AddDbContext<Persistence.CustomerDbContext>((sp, options) =>
         {

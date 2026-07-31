@@ -10,7 +10,7 @@ public sealed class UsersDbContextFactory : IDesignTimeDbContextFactory<UsersDbC
     public UsersDbContext CreateDbContext(string[] args)
     {
         var connectionString = Environment.GetEnvironmentVariable("USERS_MIGRATION_CONNECTION")
-            ?? "Host=localhost;Port=5432;Database=ashraak;Username=ashraak;Password=ashraak_dev;Search Path=users";
+            ?? "Host=localhost;Port=5432;Database=ashraak;Username=ashraak;Password=ashraak_dev";
 
         var optionsBuilder = new DbContextOptionsBuilder<UsersDbContext>();
         optionsBuilder.UseNpgsql(connectionString, npgsql =>

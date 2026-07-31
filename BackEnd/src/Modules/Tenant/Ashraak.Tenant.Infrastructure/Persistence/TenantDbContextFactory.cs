@@ -10,7 +10,7 @@ public sealed class TenantDbContextFactory : IDesignTimeDbContextFactory<TenantD
     public TenantDbContext CreateDbContext(string[] args)
     {
         var connectionString = Environment.GetEnvironmentVariable("TENANT_MIGRATION_CONNECTION")
-            ?? "Host=localhost;Port=5432;Database=ashraak;Username=ashraak;Password=ashraak_dev;Search Path=tenant";
+            ?? "Host=localhost;Port=5432;Database=ashraak;Username=ashraak;Password=ashraak_dev";
 
         var optionsBuilder = new DbContextOptionsBuilder<TenantDbContext>();
         optionsBuilder.UseNpgsql(connectionString, npgsql =>

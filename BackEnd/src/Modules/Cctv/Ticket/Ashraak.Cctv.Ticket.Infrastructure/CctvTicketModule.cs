@@ -1,4 +1,4 @@
-﻿using Ashraak.Cctv.Ticket.Application.Abstractions;
+using Ashraak.Cctv.Ticket.Application.Abstractions;
 using Ashraak.Cctv.Ticket.Domain.Repositories;
 using Ashraak.Cctv.Ticket.Infrastructure.Persistence.Repositories;
 using Ashraak.Cctv.Ticket.Infrastructure.Services;
@@ -20,9 +20,8 @@ public static class CctvTicketModule
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("Ticket")
-            ?? configuration.GetConnectionString("DefaultConnection")
-            ?? throw new InvalidOperationException("Ticket database connection string is required.");
+        var connectionString = configuration.GetConnectionString("DefaultConnection")
+            ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is required.");
 
         services.AddDbContext<Persistence.TicketDbContext>((sp, options) =>
         {

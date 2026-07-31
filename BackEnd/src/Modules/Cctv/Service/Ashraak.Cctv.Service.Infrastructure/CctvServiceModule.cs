@@ -1,4 +1,4 @@
-﻿using Ashraak.Cctv.Service.Application.Abstractions;
+using Ashraak.Cctv.Service.Application.Abstractions;
 using Ashraak.Cctv.Service.Domain.Repositories;
 using Ashraak.Cctv.Service.Infrastructure.Persistence.Repositories;
 using Ashraak.Cctv.Service.Infrastructure.Services;
@@ -20,9 +20,8 @@ public static class CctvServiceModule
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("Service")
-            ?? configuration.GetConnectionString("DefaultConnection")
-            ?? throw new InvalidOperationException("Service database connection string is required.");
+        var connectionString = configuration.GetConnectionString("DefaultConnection")
+            ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is required.");
 
         services.AddDbContext<Persistence.ServiceDbContext>((sp, options) =>
         {

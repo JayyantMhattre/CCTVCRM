@@ -9,7 +9,7 @@ public sealed class AuthDbContextFactory : IDesignTimeDbContextFactory<AuthDbCon
     public AuthDbContext CreateDbContext(string[] args)
     {
         var connectionString = Environment.GetEnvironmentVariable("AUTH_MIGRATION_CONNECTION")
-            ?? "Host=localhost;Port=5432;Database=ashraak;Username=ashraak;Password=ashraak_dev;Search Path=auth";
+            ?? "Host=localhost;Port=5432;Database=ashraak;Username=ashraak;Password=ashraak_dev";
 
         var optionsBuilder = new DbContextOptionsBuilder<AuthDbContext>();
         optionsBuilder.UseNpgsql(connectionString, npgsql =>

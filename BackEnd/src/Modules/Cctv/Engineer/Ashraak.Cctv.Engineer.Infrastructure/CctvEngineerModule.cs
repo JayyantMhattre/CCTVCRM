@@ -1,4 +1,4 @@
-﻿using Ashraak.Cctv.Engineer.Application.Abstractions;
+using Ashraak.Cctv.Engineer.Application.Abstractions;
 using Ashraak.Cctv.Engineer.Domain.Repositories;
 using Ashraak.Cctv.Engineer.Infrastructure.Persistence.Repositories;
 using Ashraak.Cctv.Engineer.Infrastructure.Services;
@@ -20,9 +20,8 @@ public static class CctvEngineerModule
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("Engineer")
-            ?? configuration.GetConnectionString("DefaultConnection")
-            ?? throw new InvalidOperationException("Engineer database connection string is required.");
+        var connectionString = configuration.GetConnectionString("DefaultConnection")
+            ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is required.");
 
         services.AddDbContext<Persistence.EngineerDbContext>((sp, options) =>
         {

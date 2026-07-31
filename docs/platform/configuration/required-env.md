@@ -4,10 +4,7 @@
 
 | Key | Purpose | Required when |
 |-----|---------|---------------|
-| `ConnectionStrings:DefaultConnection` | PostgreSQL default | Always |
-| `ConnectionStrings:Auth` | Auth schema | Always |
-| `ConnectionStrings:Tenant` | Tenant schema | Always |
-| `ConnectionStrings:Users` | Users schema | Always |
+| `ConnectionStrings:DefaultConnection` | PostgreSQL (all modules / schemas) | Always |
 | `ConnectionStrings:Redis` | Cache + rate limits | `Caching:Provider=Redis` (default in Development) |
 | `ConnectionStrings:MongoDB` | Audit store | `Audit:Provider=Mongo` (default in Development) |
 

@@ -26,9 +26,8 @@ public static class ApiKeysModule
     {
         services.Configure<ApiKeysOptions>(configuration.GetSection(ApiKeysOptions.SectionName));
 
-        var connectionString = configuration.GetConnectionString("ApiKeys")
-            ?? configuration.GetConnectionString("DefaultConnection")
-            ?? throw new InvalidOperationException("ApiKeys database connection string is required.");
+        var connectionString = configuration.GetConnectionString("DefaultConnection")
+            ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is required.");
 
         services.AddDbContext<ApiKeysDbContext>((sp, options) =>
         {

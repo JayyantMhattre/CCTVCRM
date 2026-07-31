@@ -25,8 +25,7 @@ internal sealed class CctvRbacSeedHostedService(
             return;
         }
 
-        var connectionString = configuration.GetConnectionString("Auth")
-            ?? configuration.GetConnectionString("DefaultConnection");
+        var connectionString = configuration.GetConnectionString("DefaultConnection");
 
         if (string.IsNullOrWhiteSpace(connectionString))
         {

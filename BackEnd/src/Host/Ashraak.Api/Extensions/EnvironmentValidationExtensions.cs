@@ -25,9 +25,6 @@ public static class EnvironmentValidationExtensions
         var errors = new List<string>();
 
         RequireConnectionString(configuration, "DefaultConnection", errors);
-        RequireConnectionString(configuration, "Auth", errors);
-        RequireConnectionString(configuration, "Tenant", errors);
-        RequireConnectionString(configuration, "Users", errors);
 
         if (!CachingModule.IsMemoryProvider(configuration))
         {

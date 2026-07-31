@@ -34,9 +34,8 @@ public static class WebhooksModule
         services.Configure<WebhookRetryOptions>(configuration.GetSection(WebhookRetryOptions.SectionName));
         services.Configure<WebhookDLQOptions>(configuration.GetSection(WebhookDLQOptions.SectionName));
 
-        var connectionString = configuration.GetConnectionString("Webhooks")
-            ?? configuration.GetConnectionString("DefaultConnection")
-            ?? throw new InvalidOperationException("Webhooks database connection string is required.");
+        var connectionString = configuration.GetConnectionString("DefaultConnection")
+            ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is required.");
 
         services.AddDataProtection();
 

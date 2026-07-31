@@ -12,12 +12,9 @@ Source: `BackEnd/.env.example`, `docker-compose.yml`, `appsettings.json`.
 |----------|---------|---------|---------|
 | `ASPNETCORE_ENVIRONMENT` | Development | Host | Logging, OpenAPI |
 | `API_PORT` | 8080 | Docker | Container port mapping |
-| `ConnectionStrings__DefaultConnection` | Postgres | Health, fallback | DB |
-| `ConnectionStrings__Auth` | Postgres + `Search Path=auth` | AuthModule | Auth schema |
-| `ConnectionStrings__Tenant` | Postgres + `Search Path=tenant` | TenantModule | Tenant schema |
-| `ConnectionStrings__Users` | Postgres + `Search Path=users` | UsersModule | Users schema |
-| `ConnectionStrings__Redis` | localhost:6379 | CachingModule | Cache |
-| `ConnectionStrings__MongoDB` | mongodb://... | AuditModule | Audit DB |
+| `ConnectionStrings__DefaultConnection` | Postgres | All Postgres modules + health | Single shared DB connection |
+| `ConnectionStrings__Redis` | localhost:6379 | CachingModule | Cache (when `Caching:Provider=Redis`) |
+| `ConnectionStrings__MongoDB` | mongodb://... | AuditModule | Audit DB (when `Audit:Provider=Mongo`) |
 | `Seq__Url` | http://seq:5341 | Program.cs Serilog | Log sink |
 | `OpenTelemetry__Endpoint` | http://... | **(not wired)** | Intended OTLP |
 | `Auth__SigningKeyBase64` | base64 | **(not wired)** | OpenIddict uses ephemeral keys |

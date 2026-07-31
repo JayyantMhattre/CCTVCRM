@@ -29,9 +29,8 @@ public static class FilesModule
             options.AllowedContentTypes = storage.AllowedContentTypes;
         });
 
-        var connectionString = configuration.GetConnectionString("Files")
-            ?? configuration.GetConnectionString("DefaultConnection")
-            ?? throw new InvalidOperationException("Files database connection string is required.");
+        var connectionString = configuration.GetConnectionString("DefaultConnection")
+            ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is required.");
 
         services.AddDbContext<FilesDbContext>((sp, options) =>
         {

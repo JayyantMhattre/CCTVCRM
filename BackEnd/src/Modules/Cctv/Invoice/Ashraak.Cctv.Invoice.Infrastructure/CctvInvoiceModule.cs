@@ -1,4 +1,4 @@
-﻿using Ashraak.Cctv.Invoice.Application.Abstractions;
+using Ashraak.Cctv.Invoice.Application.Abstractions;
 using Ashraak.Cctv.Invoice.Domain.Repositories;
 using Ashraak.Cctv.Invoice.Infrastructure.Persistence.Repositories;
 using Ashraak.Cctv.Invoice.Infrastructure.Services;
@@ -20,9 +20,8 @@ public static class CctvInvoiceModule
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("Invoice")
-            ?? configuration.GetConnectionString("DefaultConnection")
-            ?? throw new InvalidOperationException("Invoice database connection string is required.");
+        var connectionString = configuration.GetConnectionString("DefaultConnection")
+            ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is required.");
 
         services.AddDbContext<Persistence.InvoiceDbContext>((sp, options) =>
         {
