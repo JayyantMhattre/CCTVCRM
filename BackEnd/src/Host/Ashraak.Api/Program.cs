@@ -233,6 +233,11 @@ try
     app.UseCorrelationMiddleware();
     app.UseSerilogRequestLogging();
 
+    // Serve the React SPA from wwwroot (populated by CI for SmarterASP single-site deploy).
+    // Must run before auth so static assets are public.
+    app.UseDefaultFiles();
+    app.UseStaticFiles();
+
     app.UseCors();
 
     app.UseRateLimitingMiddleware();
@@ -273,6 +278,15 @@ try
     // /health/live — liveness (process up)
     // /health/ready — readiness (postgres, optional redis/mongodb, notifications, outbox)
     app.MapPlatformHealthChecks();
+
+    // SPA client-side routes (/, /login, /dashboard, …) — only when index.html was published.
+    // API/health/connect endpoints registered above take precedence.
+    var webRoot = app.Environment.WebRootPath
+                  ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot");
+    if (File.Exists(Path.Combine(webRoot, "index.html")))
+    {
+        app.MapFallbackToFile("index.html");
+    }
 
     await app.RunAsync();
 }

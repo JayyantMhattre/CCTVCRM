@@ -1,12 +1,11 @@
-# Deploy to SmarterASP.NET (aarvii.in)
+# Deploy to SmarterASP.NET — single site (aarvii.in)
 #
 # Push to main:
 #   1. Apply EF Core migrations to hosted PostgreSQL
-#   2. Publish + Web Deploy API → api.aarvii.in
-#   3. Build + Web Deploy React SPA → aarvii.in
+#   2. Build React SPA → copy into API wwwroot → publish → Web Deploy once
 #
-# Credentials: GitHub Secrets only (see DEPLOYMENT.md).
-# Official Web Deploy pattern: SmarterASP KB a2275.
+# One site only: aarviient-001-site1 hosts both SPA and API.
+# Credentials: GitHub Secrets (see DEPLOYMENT.md).
 
 name: Deploy SmarterASP
 
@@ -46,8 +45,8 @@ jobs:
           }
           ./scripts/database/apply-migrations.ps1 -ConnectionString $env:POSTGRES_CONNECTION_STRING
 
-  backend:
-    name: Build and Web Deploy API
+  site:
+    name: Build SPA + API and Web Deploy
     needs: [database]
     runs-on: windows-latest
     defaults:
@@ -61,59 +60,6 @@ jobs:
         with:
           global-json-file: BackEnd/global.json
 
-      - name: Restore
-        working-directory: BackEnd
-        run: dotnet restore Ashraak.slnx
-
-      - name: Publish API
-        working-directory: BackEnd
-        run: |
-          dotnet publish src/Host/Ashraak.Api/Ashraak.Api.csproj `
-            -c Release `
-            --no-restore `
-            -o "$env:GITHUB_WORKSPACE/artifacts/api"
-
-      - name: Web Deploy API to SmarterASP.NET
-        env:
-          WEBSITE_NAME: ${{ secrets.SMARTERASP_API_WEBSITE_NAME }}
-          SERVER_COMPUTER_NAME: ${{ secrets.SMARTERASP_API_COMPUTER_NAME }}
-          SERVER_USERNAME: ${{ secrets.SMARTERASP_API_USERNAME }}
-          SERVER_PASSWORD: ${{ secrets.SMARTERASP_API_PASSWORD }}
-        run: |
-          if ([string]::IsNullOrWhiteSpace($env:WEBSITE_NAME) -or
-              [string]::IsNullOrWhiteSpace($env:SERVER_COMPUTER_NAME) -or
-              [string]::IsNullOrWhiteSpace($env:SERVER_USERNAME) -or
-              [string]::IsNullOrWhiteSpace($env:SERVER_PASSWORD)) {
-            throw "API Web Deploy secrets are incomplete. See DEPLOYMENT.md."
-          }
-
-          $msdeploy = @(
-            "C:\Program Files\IIS\Microsoft Web Deploy V3\msdeploy.exe",
-            "C:\Program Files (x86)\IIS\Microsoft Web Deploy V3\msdeploy.exe"
-          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
-
-          if (-not $msdeploy) {
-            throw "msdeploy.exe not found on the runner."
-          }
-
-          $source = Join-Path $env:GITHUB_WORKSPACE "artifacts\api"
-          & $msdeploy `
-            -verb:sync `
-            "-source:contentPath=$source" `
-            "-dest:contentPath=$($env:WEBSITE_NAME),ComputerName=$($env:SERVER_COMPUTER_NAME),UserName=$($env:SERVER_USERNAME),Password=$($env:SERVER_PASSWORD),AuthType=Basic" `
-            -allowUntrusted `
-            -enableRule:AppOffline `
-            -enableRule:DoNotDeleteRule
-
-  frontend:
-    name: Build and Web Deploy SPA
-    runs-on: windows-latest
-    defaults:
-      run:
-        shell: pwsh
-    steps:
-      - uses: actions/checkout@v4
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -124,30 +70,63 @@ jobs:
           corepack enable
           corepack prepare pnpm@9 --activate
 
-      - name: Install dependencies
+      - name: Install frontend dependencies
         working-directory: FrontEnd
         run: pnpm install --frozen-lockfile
 
-      - name: Production build
+      - name: Production SPA build (same-origin API)
         working-directory: FrontEnd
         env:
-          VITE_API_BASE_URL: https://api.aarvii.in
+          # Empty = relative URLs (/api/v1, /connect) on https://aarvii.in
+          VITE_API_BASE_URL: ""
           VITE_API_VERSION: v1
           VITE_APP_NAME: Aarvii
         run: pnpm build
 
-      - name: Web Deploy SPA to SmarterASP.NET
+      - name: Copy SPA into API wwwroot
+        run: |
+          $wwwroot = Join-Path $env:GITHUB_WORKSPACE "BackEnd\src\Host\Ashraak.Api\wwwroot"
+          $dist = Join-Path $env:GITHUB_WORKSPACE "FrontEnd\apps\web\dist"
+          if (-not (Test-Path $dist)) {
+            throw "SPA dist not found at $dist"
+          }
+          New-Item -ItemType Directory -Force -Path $wwwroot | Out-Null
+          Get-ChildItem $wwwroot -Force | Remove-Item -Recurse -Force
+          # Exclude SPA-only IIS web.config so ASP.NET Core publish web.config is used.
+          Copy-Item -Path (Join-Path $dist "*") -Destination $wwwroot -Recurse -Force -Exclude "web.config"
+          if (-not (Test-Path (Join-Path $wwwroot "index.html"))) {
+            throw "index.html missing from wwwroot after copy"
+          }
+
+      - name: Restore backend (win-x86 for self-contained publish)
+        working-directory: BackEnd
+        run: dotnet restore Ashraak.slnx -r win-x86
+
+      - name: Publish API (self-contained win-x86 + SPA wwwroot)
+        working-directory: BackEnd
+        run: |
+          # SmarterASP KB a2211: Self-Contained + win-x86 so the server
+          # does not need a matching shared .NET runtime installed.
+          dotnet publish src/Host/Ashraak.Api/Ashraak.Api.csproj `
+            -c Release `
+            --no-restore `
+            -r win-x86 `
+            --self-contained true `
+            -p:ServerGarbageCollection=false `
+            -o "$env:GITHUB_WORKSPACE/artifacts/site"
+
+      - name: Web Deploy to SmarterASP.NET
         env:
-          WEBSITE_NAME: ${{ secrets.SMARTERASP_FE_WEBSITE_NAME }}
-          SERVER_COMPUTER_NAME: ${{ secrets.SMARTERASP_FE_COMPUTER_NAME }}
-          SERVER_USERNAME: ${{ secrets.SMARTERASP_FE_USERNAME }}
-          SERVER_PASSWORD: ${{ secrets.SMARTERASP_FE_PASSWORD }}
+          WEBSITE_NAME: ${{ secrets.SMARTERASP_WEBSITE_NAME }}
+          SERVER_COMPUTER_NAME: ${{ secrets.SMARTERASP_COMPUTER_NAME }}
+          SERVER_USERNAME: ${{ secrets.SMARTERASP_USERNAME }}
+          SERVER_PASSWORD: ${{ secrets.SMARTERASP_PASSWORD }}
         run: |
           if ([string]::IsNullOrWhiteSpace($env:WEBSITE_NAME) -or
               [string]::IsNullOrWhiteSpace($env:SERVER_COMPUTER_NAME) -or
               [string]::IsNullOrWhiteSpace($env:SERVER_USERNAME) -or
               [string]::IsNullOrWhiteSpace($env:SERVER_PASSWORD)) {
-            throw "Frontend Web Deploy secrets are incomplete. See DEPLOYMENT.md."
+            throw "Web Deploy secrets are incomplete. See DEPLOYMENT.md (single-site secrets)."
           }
 
           $msdeploy = @(
@@ -159,11 +138,7 @@ jobs:
             throw "msdeploy.exe not found on the runner."
           }
 
-          $source = Join-Path $env:GITHUB_WORKSPACE "FrontEnd\apps\web\dist"
-          if (-not (Test-Path $source)) {
-            throw "SPA dist folder not found at $source"
-          }
-
+          $source = Join-Path $env:GITHUB_WORKSPACE "artifacts\site"
           & $msdeploy `
             -verb:sync `
             "-source:contentPath=$source" `

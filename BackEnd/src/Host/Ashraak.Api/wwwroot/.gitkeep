@@ -1,0 +1,2 @@
+# Placeholder so wwwroot exists in source control.
+# Production CI copies the React SPA build into this folder before `dotnet publish`.

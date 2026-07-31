@@ -65,7 +65,7 @@ Source: `BackEnd/.env.example`, `docker-compose.yml`, `appsettings.json`.
 | `VITE_API_VERSION` | `.env.development` | `v1` |
 | `VITE_APP_NAME` | `.env.development` | UI title |
 
-Production SPA build for Aarvii uses `VITE_API_BASE_URL=https://api.aarvii.in` (set in `.github/workflows/deploy.yml`).
+Production SPA build for Aarvii uses same-origin API calls (`VITE_API_BASE_URL` empty in `.github/workflows/deploy.yml`).
 
 ## Caching / Audit providers
 

@@ -1,15 +1,15 @@
-# SmarterASP.NET Deployment (aarvii.in)
+# SmarterASP.NET Deployment (single site — aarvii.in)
 
 Automated CI/CD for the CCTVCRM / Aarvii stack on **SmarterASP.NET** (Windows/IIS).  
-Docker Compose remains available for **local development only** — production for this product is SmarterASP.
+Docker Compose remains available for **local development only**.
 
 | Surface | URL |
 |---------|-----|
-| Public website + login panel (React SPA) | `https://aarvii.in` (also `https://www.aarvii.in`) |
-| .NET API | `https://api.aarvii.in` |
+| Public website + login panel + API | **One site:** `https://aarvii.in` (also `https://www.aarvii.in`) |
 | Database | PostgreSQL on SmarterASP |
 
-Routes are unchanged: public site at `/`, login at `/login`, authenticated shell at `/dashboard` and existing panel paths.
+The .NET API **hosts** the React SPA from `wwwroot`. Browser calls use same-origin paths (`/api/v1/…`, `/connect/…`).  
+Routes unchanged: `/`, `/login`, `/dashboard`, etc.
 
 ---
 
@@ -17,46 +17,43 @@ Routes are unchanged: public site at `/`, login at `/login`, authenticated shell
 
 Workflow: [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)
 
-On every push to `main` / `master` (or manual **workflow_dispatch**):
+On every push to `main` / `master` (or **workflow_dispatch**):
 
-1. **database** — runs `scripts/database/apply-migrations.ps1` against hosted PostgreSQL (EF Core, idempotent).
-2. **backend** — `dotnet publish` Release → Web Deploy (MSDeploy port **8172**) to the API site.
-3. **frontend** — `pnpm build` with `VITE_API_BASE_URL=https://api.aarvii.in` → Web Deploy to the SPA site (includes IIS `web.config` SPA fallback).
+1. **database** — `scripts/database/apply-migrations.ps1` against hosted PostgreSQL.
+2. **site** — `pnpm build` → copy `dist` into API `wwwroot` → **self-contained** `dotnet publish -r win-x86` → **one** Web Deploy to your only site.
+
+Publish mode follows [SmarterASP KB a2211](https://www.smarterasp.net/support/kb/a2211/core-to-core-converting-a-framework-dependent-app-to-self-contained-in-visual-studio-2022.aspx): **Deployment Mode = Self-Contained**, **Target Runtime = win-x86** (bundles the .NET runtime; workstation GC to reduce memory).
 
 Method: [SmarterASP GitHub Actions + Web Deploy (KB a2275)](https://www.smarterasp.net/support/kb/a2275/how-to-use-github-actions-to-auto-publish-your-website-file-to-our-server_.aspx).
 
 ---
 
-## One-time SmarterASP control panel setup
+## One-time SmarterASP setup
 
-### Sites and DNS
+### Site and DNS
 
-1. Create (or assign) two IIS sites / host bindings:
-   - **SPA:** `aarvii.in` and `www.aarvii.in`
-   - **API:** `api.aarvii.in`
-2. Point DNS A/CNAME records for those hosts to your SmarterASP endpoints.
-3. Enable HTTPS (SmarterASP SSL / Let’s Encrypt as offered on your plan).
+1. Use your existing site (`aarviient-001-site1` → `aarvii.in` / `www.aarvii.in`).
+2. Enable HTTPS.
+3. Set the site application pool / ASP.NET Core handler as required for a **self-contained** app (runtime is bundled in the publish output — you do not need the shared .NET 10 framework installed on the server).
 
-### Web Deploy
+### Web Deploy (VS Webdeploy dialog)
 
-For **each** site (SPA and API):
+From **VS Webdeploy** (status ON), copy into GitHub Secrets:
 
-1. Control Panel → **Publish** / Web Deploy connection info.
-2. Note:
-   - Site name (e.g. `username-001-site1`)
-   - Computer name URL: `https://winXXXX.site4now.net:8172/MsDeploy.axd?site=...`
-   - Username / password
-3. Confirm outbound GitHub Actions can reach port **8172** (SmarterASP Web Deploy).
+| Dialog field | GitHub Secret |
+|--------------|---------------|
+| Site name `aarviient-001-site1` | `SMARTERASP_WEBSITE_NAME` |
+| Service URL `https://win8123.site4now.net:8172/MsDeploy.axd?site=aarviient-001-site1` | `SMARTERASP_COMPUTER_NAME` |
+| Username `aarviient-001` | `SMARTERASP_USERNAME` |
+| Password (Modify) | `SMARTERASP_PASSWORD` |
 
 ### PostgreSQL
 
-1. Create a PostgreSQL database in the control panel.
-2. Allow remote connections if the GitHub runner will migrate over the public host (or use the host SmarterASP documents for remote Pg).
-3. Create schemas as required by modules (`auth`, `tenant`, `users`, CCTV schemas, etc.) — `scripts/database/bootstrap-local-db.ps1` is the local reference; on first hosted deploy ensure the DB user can create schemas or pre-create them.
+1. Create a PostgreSQL database.
+2. Allow remote access for GitHub Actions migrations (or as documented by SmarterASP).
+3. Ensure schemas can be created (or pre-create them) — see `scripts/database/bootstrap-local-db.ps1` for local reference.
 
-### API application settings (IIS / panel env vars)
-
-Set these on the **API** site (not in GitHub, not committed). Use `__` for nested keys:
+### Application settings (Environment Variables on this site)
 
 | Variable | Notes |
 |----------|--------|
@@ -65,74 +62,59 @@ Set these on the **API** site (not in GitHub, not committed). Use `__` for neste
 | `ConnectionStrings__Auth` | Same DB + `Search Path=auth` |
 | `ConnectionStrings__Tenant` | `Search Path=tenant` |
 | `ConnectionStrings__Users` | `Search Path=users` |
-| `ConnectionStrings__Files` / `Webhooks` / `ApiKeys` / CCTV module strings | Match schemas used by modules |
-| `Authentication__Jwt__SigningKey` or `OpenIddict__SigningKey` | **Required** in Production (stable key) |
+| `ConnectionStrings__Files` / `Webhooks` / `ApiKeys` / CCTV strings | Match module schemas |
+| `Authentication__Jwt__SigningKey` or `OpenIddict__SigningKey` | **Required** in Production |
 | `Deployment__Mode` | `SingleTenant` |
 | `Deployment__TenantId` | Fixed company GUID |
 | `Deployment__OrganizationName` | e.g. `Aarvii` |
 | `Notifications__Provider` | e.g. `smtp` |
-| `Notifications__TemplatesPath` | `Templates` (published with the API) |
+| `Notifications__TemplatesPath` | `Templates` |
 
-**Baked into `appsettings.Production.json` (no Redis/Mongo on this plan):**
+**Baked into `appsettings.Production.json`:**
 
 - `Caching:Provider` = `Memory`
 - `Audit:Provider` = `Null`
 - `Cors:AllowedOrigins` = `https://aarvii.in`, `https://www.aarvii.in`
-- `Seq:Url` empty (optional later via `Seq__Url`)
-
-To re-enable Redis or Mongo later: set `Caching__Provider=Redis` + `ConnectionStrings__Redis`, and/or `Audit__Provider=Mongo` + `ConnectionStrings__MongoDB`.
-
-### SPA site
-
-- Document root receives Vite `dist/` (including `web.config` for SPA fallback).
-- No Node runtime required on the server — static files only.
-- URL Rewrite module must be available (standard on SmarterASP).
+- `AllowedHosts` = `aarvii.in;www.aarvii.in`
+- `Seq:Url` empty
 
 ---
 
 ## GitHub Secrets
 
-Repo → **Settings → Secrets and variables → Actions**.
+| Secret | Description |
+|--------|-------------|
+| `POSTGRES_CONNECTION_STRING` | Base Npgsql string without per-module `Search Path` |
+| `SMARTERASP_WEBSITE_NAME` | e.g. `aarviient-001-site1` |
+| `SMARTERASP_COMPUTER_NAME` | Full MSDeploy URL including `?site=…` |
+| `SMARTERASP_USERNAME` | e.g. `aarviient-001` |
+| `SMARTERASP_PASSWORD` | Web Deploy password |
 
-| Secret | Used by | Description |
-|--------|---------|-------------|
-| `POSTGRES_CONNECTION_STRING` | database job | Base Npgsql string **without** per-module `Search Path` (the script appends it). Example: `Host=...;Port=5432;Database=...;Username=...;Password=...` |
-| `SMARTERASP_API_WEBSITE_NAME` | backend | Web Deploy site name for `api.aarvii.in` |
-| `SMARTERASP_API_COMPUTER_NAME` | backend | `https://winXXXX.site4now.net:8172/MsDeploy.axd?site=...` |
-| `SMARTERASP_API_USERNAME` | backend | Web Deploy username |
-| `SMARTERASP_API_PASSWORD` | backend | Web Deploy password |
-| `SMARTERASP_FE_WEBSITE_NAME` | frontend | Web Deploy site name for `aarvii.in` |
-| `SMARTERASP_FE_COMPUTER_NAME` | frontend | MSDeploy URL for SPA site |
-| `SMARTERASP_FE_USERNAME` | frontend | Web Deploy username |
-| `SMARTERASP_FE_PASSWORD` | frontend | Web Deploy password |
-
-Never commit these values. Do not put production passwords in `appsettings.*.json`.
+If you already created `SMARTERASP_FE_*` secrets, rename/recreate them to the names above (single set only — no API site secrets).
 
 ---
 
 ## Trigger and monitor
 
-1. Push to `main` (or run **Actions → Deploy SmarterASP → Run workflow**).
-2. Open the workflow run: confirm **database** → **backend**, and **frontend** (frontend runs in parallel with database).
+1. Push to `main` or **Actions → Deploy SmarterASP → Run workflow**.
+2. Confirm **database** then **site** succeed.
 3. Smoke test:
-   - `https://api.aarvii.in/health/live`
-   - `https://api.aarvii.in/health/ready` (Postgres + platform checks; Redis/Mongo skipped when Memory/Null providers)
-   - `https://aarvii.in/` (public home)
-   - `https://aarvii.in/login` → API calls to `https://api.aarvii.in`
+   - `https://aarvii.in/health/live`
+   - `https://aarvii.in/health/ready`
+   - `https://aarvii.in/`
+   - `https://aarvii.in/login`
 
 ---
 
 ## Database change rule
 
-All schema changes **must** ship as EF Core migrations under the owning module’s `Infrastructure/Migrations` folder and remain applyable via `scripts/database/apply-migrations.ps1`.  
-
-Do **not** add one-off destructive SQL deploy scripts for production. See Cursor rule `.cursor/rules/database-migrations.mdc`.
+All schema changes ship as EF Core migrations and are applied via `scripts/database/apply-migrations.ps1`.  
+See `.cursor/rules/database-migrations.mdc`.
 
 ---
 
 ## Related
 
-- [docs/operations/deployment-notes.md](docs/operations/deployment-notes.md) — Docker/local artifact notes
+- [docs/operations/deployment-notes.md](docs/operations/deployment-notes.md)
 - [docs/getting-started/environment-variables.md](docs/getting-started/environment-variables.md)
-- [docs/project/single-company-deployment-freeze-v1.md](docs/project/single-company-deployment-freeze-v1.md)
 - [scripts/database/apply-migrations.ps1](scripts/database/apply-migrations.ps1)

@@ -64,22 +64,22 @@ GET /health/ready → 200
 Build with production API URL:
 
 ```bash
-VITE_API_BASE_URL=https://api.aarvii.in pnpm build
+# SmarterASP single-site (same origin):
+VITE_API_BASE_URL= pnpm build
 ```
 
-Serve `dist/` with cache headers; SPA fallback to `index.html` (IIS `web.config` for SmarterASP).
+On SmarterASP, CI copies `dist/` into the API `wwwroot`; ASP.NET serves static files and SPA fallback.
 
 ---
 
 ## SmarterASP.NET production (aarvii.in)
 
-Production hosting for Aarvii is **SmarterASP.NET** (Web Deploy), not Docker:
+Production hosting for Aarvii is **SmarterASP.NET** (Web Deploy), **single site**:
 
-- SPA: `https://aarvii.in`
-- API: `https://api.aarvii.in`
+- SPA + API together on `https://aarvii.in` (API serves React from `wwwroot`)
 - DB: PostgreSQL (EF migrations on every `main` push)
 
-Full secrets, panel setup, and pipeline docs: **[DEPLOYMENT.md](../../DEPLOYMENT.md)** at the repository root.
+Full secrets and panel setup: **[DEPLOYMENT.md](../../DEPLOYMENT.md)**.
 
 Docker Compose remains the **local** development path (see below).
 
