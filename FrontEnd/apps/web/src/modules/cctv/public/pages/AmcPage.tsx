@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { ROUTES } from '@/core/router/routeMap';
 import { PublicSeo } from '../PublicSeo';
 import { PublicAmcPlanCards } from '../components/PublicAmcPlanCards';
