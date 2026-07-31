@@ -2,20 +2,21 @@ namespace Ashraak.Api.Options;
 
 /// <summary>
 /// Deployment topology for this API instance.
-/// Single-tenant: one customer per stack (separate DB). Multi-tenant: shared SaaS (legacy).
+/// Default is one customer per site/database (not shared multi-tenant SaaS).
 /// </summary>
 public sealed class DeploymentOptions
 {
     public const string SectionName = "Deployment";
 
     /// <summary>
-    /// <c>SingleTenant</c> (default) — tenant from <see cref="TenantId"/> config only.
-    /// <c>MultiTenant</c> — client must supply tenant on auth endpoints.
+    /// <c>SingleTenant</c> (default) — one company per database; company id from <see cref="TenantId"/>.
+    /// <c>MultiTenant</c> — legacy shared-DB mode (not used for Aarvii hosting).
     /// </summary>
     public string Mode { get; set; } = "SingleTenant";
 
     /// <summary>
-    /// The sole tenant for this deployment. Set per customer (e.g. Aarvii) in env/config.
+    /// Fixed company/workspace GUID for this database.
+    /// Same value as the single row in <c>tenant.tenants</c>. Not a multi-tenant picker.
     /// </summary>
     public Guid TenantId { get; set; }
 

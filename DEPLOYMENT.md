@@ -80,13 +80,15 @@ From **VS Webdeploy** (status ON), copy into GitHub Secrets:
 | `ASPNETCORE_ENVIRONMENT` | `Production` |
 | `ConnectionStrings__DefaultConnection` | **Only** Postgres connection string needed (no Search Path) |
 | `Authentication__Jwt__SigningKey` or `OpenIddict__SigningKey` | **Required** in Production |
-| `Deployment__Mode` | `SingleTenant` |
-| `Deployment__TenantId` | Fixed company GUID |
-| `Deployment__OrganizationName` | e.g. `Aarvii` |
 | `Notifications__Provider` | e.g. `smtp` or `console` |
 | `Notifications__TemplatesPath` | `Templates` |
 
-Do **not** set `ConnectionStrings__Auth` / `__Tenant` / `__Users` / etc. — the app uses `DefaultConnection` for all PostgreSQL modules.
+**Not required in Pool Manager:** `Deployment__Mode` / `Deployment__TenantId` / `Deployment__OrganizationName` — baked into `appsettings.Production.json` for Aarvii (one company, one DB).  
+`Deployment:TenantId` is only this company’s fixed internal GUID in the database (column name “tenant”), **not** multi-tenant SaaS. New clients get a **new site + new database**, not a second tenant on this DB.
+
+Google/Microsoft SSO is **optional**. Only set `Authentication__Google__ClientId` / `ClientSecret` (and Microsoft equivalents) if you use SSO; leave them unset otherwise.
+
+Do **not** set `ConnectionStrings__Auth` / `__Tenant` / `__Users` / etc. — only `DefaultConnection`.
 
 ### Fix HTTP 500.30 (app failed to start)
 
@@ -104,9 +106,6 @@ That error means the process crashed during startup. Most common on this site:
 | `ASPNETCORE_ENVIRONMENT` | `Production` |
 | `ConnectionStrings__DefaultConnection` | `Host=PG8001.site4now.net;Port=6432;Database=...;Username=...;Password=...;Pooling=false;` |
 | `Authentication__Jwt__SigningKey` | long random string (64+ chars) |
-| `Deployment__Mode` | `SingleTenant` |
-| `Deployment__TenantId` | `00000000-0000-0000-0000-000000000001` |
-| `Deployment__OrganizationName` | `Aarvii` |
 | `Notifications__Provider` | `console` |
 | `Notifications__TemplatesPath` | `Templates` |
 

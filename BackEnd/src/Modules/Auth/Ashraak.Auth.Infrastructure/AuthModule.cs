@@ -114,7 +114,7 @@ public static class AuthModule
                 options.UseAspNetCore();
             });
 
-        services.AddAuthentication(options =>
+        var authenticationBuilder = services.AddAuthentication(options =>
             {
                 options.DefaultAuthenticateScheme = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme;
                 options.DefaultChallengeScheme = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme;
@@ -124,23 +124,37 @@ public static class AuthModule
                 options.Cookie.Name = "ashraak.auth.external";
                 options.SlidingExpiration = true;
                 options.ExpireTimeSpan = TimeSpan.FromMinutes(10);
-            })
-            .AddGoogle(GoogleDefaults.AuthenticationScheme, options =>
+            });
+
+        // Register Google/Microsoft only when credentials are configured.
+        // Empty ClientId fails OAuthOptions.Validate() on every request (including GET /).
+        var googleClientId = configuration["Authentication:Google:ClientId"];
+        var googleClientSecret = configuration["Authentication:Google:ClientSecret"];
+        if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(googleClientSecret))
+        {
+            authenticationBuilder.AddGoogle(GoogleDefaults.AuthenticationScheme, options =>
             {
-                options.ClientId = configuration["Authentication:Google:ClientId"] ?? string.Empty;
-                options.ClientSecret = configuration["Authentication:Google:ClientSecret"] ?? string.Empty;
+                options.ClientId = googleClientId;
+                options.ClientSecret = googleClientSecret;
                 options.SignInScheme = "Auth.External";
                 options.CallbackPath = "/api/auth/sso/google/callback";
                 options.SaveTokens = true;
-            })
-            .AddMicrosoftAccount(MicrosoftAccountDefaults.AuthenticationScheme, options =>
+            });
+        }
+
+        var microsoftClientId = configuration["Authentication:Microsoft:ClientId"];
+        var microsoftClientSecret = configuration["Authentication:Microsoft:ClientSecret"];
+        if (!string.IsNullOrWhiteSpace(microsoftClientId) && !string.IsNullOrWhiteSpace(microsoftClientSecret))
+        {
+            authenticationBuilder.AddMicrosoftAccount(MicrosoftAccountDefaults.AuthenticationScheme, options =>
             {
-                options.ClientId = configuration["Authentication:Microsoft:ClientId"] ?? string.Empty;
-                options.ClientSecret = configuration["Authentication:Microsoft:ClientSecret"] ?? string.Empty;
+                options.ClientId = microsoftClientId;
+                options.ClientSecret = microsoftClientSecret;
                 options.SignInScheme = "Auth.External";
                 options.CallbackPath = "/api/auth/sso/microsoft/callback";
                 options.SaveTokens = true;
             });
+        }
 
         services.AddScoped<IAuthUnitOfWork>(sp => sp.GetRequiredService<AuthDbContext>());
         services.AddScoped<IAuthUserRepository, AuthUserRepository>();
