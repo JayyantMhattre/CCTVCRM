@@ -11,6 +11,9 @@
  *  2. bootstrap-icons CSS (loaded from CDN in index.html for zero-bundle cost)
  */
 
+// Must be first: plain HTTP has no crypto.randomUUID (secure-context only).
+import './polyfills/cryptoRandomUuid';
+
 // ── 1. CoreUI global stylesheet (replaces plain Bootstrap) ────────────────
 // Vite compiles this SCSS on-the-fly in dev mode and into a single optimised
 // CSS bundle in production.  The `sass` devDependency drives the compilation.

@@ -6,8 +6,26 @@ export const CORRELATION_HEADER = 'X-Correlation-Id';
 
 let lastCorrelationId: string | null = null;
 
+/**
+ * Creates a correlation id. Prefers crypto.randomUUID (HTTPS / secure contexts);
+ * falls back when the site is served over plain HTTP (randomUUID is unavailable).
+ */
 export function createCorrelationId(): string {
-  return crypto.randomUUID().replace(/-/g, '');
+  const cryptoApi = globalThis.crypto as Crypto | undefined;
+  if (typeof cryptoApi?.randomUUID === 'function') {
+    return cryptoApi.randomUUID().replace(/-/g, '');
+  }
+
+  if (typeof cryptoApi?.getRandomValues === 'function') {
+    const bytes = new Uint8Array(16);
+    cryptoApi.getRandomValues(bytes);
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  return `${Date.now().toString(16)}${Math.random().toString(16).slice(2)}`.replace(
+    /\./g,
+    '',
+  );
 }
 
 export function getLastCorrelationId(): string | null {

@@ -10,7 +10,8 @@ alwaysApply: true
 
 - **All** production schema changes ship as **EF Core migrations** in the owning module’s `Infrastructure/Migrations` folder.
 - Migrations are applied **only** via `scripts/database/apply-migrations.ps1` (or the matching `.sh` wrapper) — locally and in CI (`.github/workflows/deploy.yml` database job on every push to `main`).
-- Register any **new** module with migrations in `scripts/database/apply-migrations.ps1` (`$MigrationProjects` + correct `Search Path` schema). Omitting this breaks auto-deploy.
+- Register any **new** module with migrations in `scripts/database/apply-migrations.ps1` (`$MigrationProjects` + schema name). Omitting this breaks auto-deploy.
+- `apply-migrations.ps1` **skips** modules with no migration files or no pending changes against the target DB (safe no-op).
 
 ## Allowed
 

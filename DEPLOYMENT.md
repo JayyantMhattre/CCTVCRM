@@ -70,6 +70,7 @@ From **VS Webdeploy** (status ON), copy into GitHub Secrets:
 
 6. Deploy workflow **database** job runs EF migrations and creates **all tables**.
 7. After first successful migration, optionally run [`scripts/database/seed-hosted-tenant.sql`](scripts/database/seed-hosted-tenant.sql) once (Aarvii company row).
+8. Enable **SSL / HTTPS** for `aarvii.in` in SmarterASP (SSL Manager / Let's Encrypt). Always open `https://aarvii.in` — plain HTTP shows “Not secure” and breaks some browser APIs.
 
 **Do not** hand-write a full table DDL dump. Tables must come from EF migrations (`apply-migrations.ps1`) so they stay in sync with the app.
 

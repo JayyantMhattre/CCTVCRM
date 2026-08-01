@@ -37,7 +37,15 @@ internal sealed class WebhookEventDefinitionSeeder(
             var store = scope.ServiceProvider.GetRequiredService<IWebhookEventDefinitionStore>();
 
             // Prefer migrations over EnsureCreated (EnsureCreated is a no-op when the DB already exists).
-            await context.Database.MigrateAsync(cancellationToken);
+            var pending = await context.Database.GetPendingMigrationsAsync(cancellationToken);
+            if (pending.Any())
+            {
+                await context.Database.MigrateAsync(cancellationToken);
+            }
+            else
+            {
+                logger.LogDebug("No pending webhook migrations; skipping MigrateAsync.");
+            }
 
             foreach (var (eventName, description) in FoundationEvents)
             {

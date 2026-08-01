@@ -9,6 +9,9 @@
 #   .\scripts\database\apply-migrations.ps1
 #   .\scripts\database\apply-migrations.ps1 -ConnectionString "Host=localhost;..."
 #
+# Modules with no Migrations folder, no migration files, or no pending
+# migrations against the target database are skipped (idempotent / no-op).
+#
 # SmarterASP / PgBouncer (port 6432): do NOT put "Search Path=..." on the connection
 # string — the pooler rejects it (08P01 unsupported startup parameter: search_path).
 # Schemas are applied via HasDefaultSchema + MigrationsHistoryTable in each module.
@@ -45,12 +48,80 @@ $MigrationProjects = @(
     @{ Project = "src\Modules\Cctv\Invoice\Ashraak.Cctv.Invoice.Infrastructure\Ashraak.Cctv.Invoice.Infrastructure.csproj"; Schema = "cctv_invoice" }
 )
 
+function Test-HasMigrationFiles {
+    param([string]$ProjectFile)
+    $migrationsDir = Join-Path (Split-Path -Parent $ProjectFile) "Migrations"
+    if (-not (Test-Path $migrationsDir)) {
+        return $false
+    }
+    $files = Get-ChildItem -Path $migrationsDir -Filter "*.cs" -File -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -notmatch '(Designer|ModelSnapshot)\.cs$' }
+    return ($null -ne $files -and @($files).Count -gt 0)
+}
+
+function Test-HasPendingMigrations {
+    param(
+        [string]$ProjectFile,
+        [string]$Startup,
+        [string]$Conn
+    )
+    $raw = & dotnet ef migrations list `
+        --project $ProjectFile `
+        --startup-project $Startup `
+        --connection $Conn `
+        2>&1
+    if ($LASTEXITCODE -ne 0) {
+        # List failed — let database update surface the real error.
+        return $true
+    }
+
+    $lines = @($raw | ForEach-Object { "$_" } | Where-Object { $_ -match '^\d{14}_' })
+    if ($lines.Count -eq 0) {
+        return $false
+    }
+
+    $pending = @($lines | Where-Object { $_ -match '\(Pending\)' })
+    $applied = @($lines | Where-Object { $_ -match '\(Applied\)' })
+
+    if ($pending.Count -gt 0) {
+        return $true
+    }
+
+    # Tooling reported Applied markers and no Pending → already up to date.
+    if ($applied.Count -gt 0) {
+        return $false
+    }
+
+    # No status markers (older ef tools) → run update for safety.
+    return $true
+}
+
 Push-Location $BackendRoot
+$appliedCount = 0
+$skippedCount = 0
 try {
     foreach ($entry in $MigrationProjects) {
         $projectPath = Join-Path $BackendRoot $entry.Project
-        Write-Host "Applying migrations: $($entry.Project) (schema=$($entry.Schema))" -ForegroundColor Cyan
-        # Same base connection for all modules — schema comes from EF model / history table.
+        if (-not (Test-Path $projectPath)) {
+            Write-Host "Skip $($entry.Schema): project not found ($($entry.Project))" -ForegroundColor Yellow
+            $skippedCount++
+            continue
+        }
+
+        if (-not (Test-HasMigrationFiles -ProjectFile $projectPath)) {
+            Write-Host "Skip $($entry.Schema): no EF migration files present" -ForegroundColor Yellow
+            $skippedCount++
+            continue
+        }
+
+        Write-Host "Checking migrations: $($entry.Project) (schema=$($entry.Schema))" -ForegroundColor Cyan
+        if (-not (Test-HasPendingMigrations -ProjectFile $projectPath -Startup $StartupProject -Conn $ConnectionString)) {
+            Write-Host "Skip $($entry.Schema): no pending database changes" -ForegroundColor DarkGray
+            $skippedCount++
+            continue
+        }
+
+        Write-Host "Applying pending migrations: schema=$($entry.Schema)" -ForegroundColor Cyan
         dotnet ef database update `
             --project $projectPath `
             --startup-project $StartupProject `
@@ -58,8 +129,10 @@ try {
         if ($LASTEXITCODE -ne 0) {
             throw "Migration failed for $($entry.Project)"
         }
+        $appliedCount++
     }
-    Write-Host "All migrations applied successfully." -ForegroundColor Green
+
+    Write-Host "Migrations finished. Applied=$appliedCount Skipped=$skippedCount" -ForegroundColor Green
 }
 finally {
     Pop-Location
