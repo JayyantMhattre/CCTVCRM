@@ -111,6 +111,8 @@ That error means the process crashed during startup. Most common on this site:
 
 Then recycle the app pool / restart the site.
 
+If **Deploy SmarterASP** fails with `ERROR_FILE_IN_USE` on `Ashraak.Api.dll`: recycle the pool in SmarterASP, then **Re-run** the failed workflow (or push again). The workflow places `app_offline.htm` and retries Web Deploy.
+
 **Read the real exception:** after the next deploy, open **FILES** → `logs\stdout_*.log` (stdout logging is enabled in `web.config`).
 
 On the site menu, turn **Detail Error** **ON** temporarily for clearer IIS messages.

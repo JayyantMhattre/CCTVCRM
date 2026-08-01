@@ -141,10 +141,49 @@ jobs:
           }
 
           $source = Join-Path $env:GITHUB_WORKSPACE "artifacts\site"
+          $destBase = "ComputerName=$($env:SERVER_COMPUTER_NAME),UserName=$($env:SERVER_USERNAME),Password=$($env:SERVER_PASSWORD),AuthType=Basic"
+
+          # ANCM only watches lowercase app_offline.htm. Drop it first so the
+          # worker process releases Ashraak.Api.dll before the full sync
+          # (ERROR_FILE_IN_USE is common on SmarterASP shared IIS).
+          $offlineLocal = Join-Path $env:GITHUB_WORKSPACE "artifacts\app_offline.htm"
+          @"
+          <!DOCTYPE html>
+          <html><head><title>Updating</title></head>
+          <body><h1>Site update in progress. Please retry shortly.</h1></body></html>
+          "@ | Set-Content -Path $offlineLocal -Encoding utf8
+
+          Write-Host "Placing app_offline.htm..."
+          & $msdeploy `
+            -verb:sync `
+            "-source:contentPath=$offlineLocal" `
+            "-dest:contentPath=$($env:WEBSITE_NAME)/app_offline.htm,$destBase" `
+            -allowUntrusted
+          if ($LASTEXITCODE -ne 0) {
+            Write-Warning "Could not place app_offline.htm (exit $LASTEXITCODE). Continuing with retries."
+          }
+
+          Start-Sleep -Seconds 12
+
+          Write-Host "Syncing site content..."
           & $msdeploy `
             -verb:sync `
             "-source:contentPath=$source" `
-            "-dest:contentPath=$($env:WEBSITE_NAME),ComputerName=$($env:SERVER_COMPUTER_NAME),UserName=$($env:SERVER_USERNAME),Password=$($env:SERVER_PASSWORD),AuthType=Basic" `
+            "-dest:contentPath=$($env:WEBSITE_NAME),$destBase" `
             -allowUntrusted `
             -enableRule:AppOffline `
-            -enableRule:DoNotDeleteRule
+            -enableRule:DoNotDeleteRule `
+            -retryAttempts:20 `
+            -retryInterval:5000
+          if ($LASTEXITCODE -ne 0) {
+            throw "Web Deploy sync failed with exit code $LASTEXITCODE. In SmarterASP: recycle the app pool, then re-run this workflow."
+          }
+
+          Write-Host "Removing app_offline.htm..."
+          & $msdeploy `
+            -verb:delete `
+            "-dest:contentPath=$($env:WEBSITE_NAME)/app_offline.htm,$destBase" `
+            -allowUntrusted
+          if ($LASTEXITCODE -ne 0) {
+            Write-Warning "Could not delete app_offline.htm. Delete it manually under site FILES if the site stays offline."
+          }
