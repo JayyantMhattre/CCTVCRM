@@ -153,7 +153,7 @@ export function InquiryForm({
       {mutation.isError && (
         <AlertMessage message={extractMessage(mutation.error)} variant="danger" />
       )}
-      <button type="submit" className="btn btn-primary" disabled={mutation.isPending}>
+      <button type="submit" className="btn btn-primary py-3 px-5" disabled={mutation.isPending}>
         {mutation.isPending ? 'Submitting…' : submitLabel}
       </button>
     </form>

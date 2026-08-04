@@ -1,15 +1,34 @@
 /**
- * Public website copy — aligned with www.aarvii.in messaging (imported June 2026).
+ * Public website copy — Aarvii brand on SafeCam (HTML Codex) theme layout.
  */
 
 export const PUBLIC_BRAND = {
   name: 'AARVII',
+  nameAccent: 'VII',
   legalName: 'Aarvii Technologies',
   tagline: 'Secure Your World with AARVII — professional CCTV security solutions, installation, and maintenance.',
   phone: '+91 98765 43210',
   email: 'info@aarvii.in',
   address: 'Pune, Maharashtra, India',
 } as const;
+
+export const PUBLIC_HERO_SLIDES = [
+  {
+    image: '/theme/img/carousel-1.jpg',
+    eyebrow: 'Best Security Services',
+    title: 'Safe & Secure Solutions For Your Business',
+  },
+  {
+    image: '/theme/img/carousel-2.jpg',
+    eyebrow: 'Professional CCTV',
+    title: 'Installation, AMC & 24/7 Support',
+  },
+  {
+    image: '/theme/img/carousel-3.jpg',
+    eyebrow: 'Trusted Partner',
+    title: 'Reliable Surveillance You Can Depend On',
+  },
+] as const;
 
 export const PUBLIC_STATS = [
   { value: '500+', label: 'Installations' },
@@ -36,18 +55,26 @@ export const PUBLIC_WHY_CHOOSE = [
 export const PUBLIC_SERVICES = [
   {
     title: 'CCTV Installation',
+    subtitle: 'Installation',
+    icon: 'flaticon-cctv',
     description: 'Professional installation of AHD and IP cameras with optimal positioning for maximum coverage.',
   },
   {
     title: 'AMC Services',
+    subtitle: 'Maintenance',
+    icon: 'flaticon-camera',
     description: 'Comprehensive annual maintenance contracts with flexible plans and 24/7 support.',
   },
   {
     title: '24/7 Support',
+    subtitle: 'Support',
+    icon: 'flaticon-surveillance',
     description: 'Round-the-clock technical support and emergency response for registered customers.',
   },
   {
     title: 'System Upgrades',
+    subtitle: 'Upgrades',
+    icon: 'flaticon-setup',
     description: 'Camera additions, storage upgrades, and network hardening for growing sites.',
   },
 ] as const;
@@ -78,24 +105,27 @@ export const PUBLIC_TESTIMONIALS = [
     quote: 'Aarvii keeps our warehouse cameras online year-round. Their AMC visits are always on schedule.',
     author: 'Operations Manager',
     company: 'Logistics client, Pune',
+    image: '/theme/img/testimonial-1.jpg',
   },
   {
     quote: 'Responsive team — from installation to ticket resolution, we have full visibility through the portal.',
     author: 'IT Head',
     company: 'Manufacturing client',
+    image: '/theme/img/testimonial-2.jpg',
   },
   {
     quote: 'Professional engineers and clear service reports after every visit. Highly recommended.',
     author: 'Facility Admin',
     company: 'Retail chain',
+    image: '/theme/img/testimonial-3.jpg',
   },
 ] as const;
 
 export const PUBLIC_GALLERY = [
-  { caption: 'Multi-camera NVR deployment', category: 'Installation' },
-  { caption: 'Preventive maintenance visit', category: 'AMC' },
-  { caption: 'Retail store coverage layout', category: 'Design' },
-  { caption: 'Warehouse perimeter monitoring', category: 'Installation' },
-  { caption: 'Control room setup', category: 'Installation' },
-  { caption: 'Engineer on-site service', category: 'AMC' },
+  { caption: 'Multi-camera NVR deployment', category: 'Installation', image: '/theme/img/carousel-1.jpg' },
+  { caption: 'Preventive maintenance visit', category: 'AMC', image: '/theme/img/about.jpg' },
+  { caption: 'Retail store coverage layout', category: 'Design', image: '/theme/img/carousel-2.jpg' },
+  { caption: 'Warehouse perimeter monitoring', category: 'Installation', image: '/theme/img/carousel-3.jpg' },
+  { caption: 'Control room setup', category: 'Installation', image: '/theme/img/blog-1.jpg' },
+  { caption: 'Engineer on-site service', category: 'AMC', image: '/theme/img/blog-2.jpg' },
 ] as const;

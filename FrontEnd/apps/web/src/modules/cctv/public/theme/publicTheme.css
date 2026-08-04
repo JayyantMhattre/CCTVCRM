@@ -1,0 +1,304 @@
+/**
+ * SafeCam-inspired theme tokens for the public marketing site only.
+ * Paths assume assets under /theme/ (Vite public folder).
+ * Scoped under .public-site so CRM / CoreUI screens are unaffected.
+ */
+
+.public-site {
+  --primary: #2878eb;
+  --secondary: #f14d5d;
+  --light: #ecf4ff;
+  --dark: #120f2d;
+  --bs-primary: #2878eb;
+  --bs-secondary: #f14d5d;
+  --cui-primary: #2878eb;
+  --cui-secondary: #f14d5d;
+  --bs-primary-rgb: 40, 120, 235;
+  --bs-secondary-rgb: 241, 77, 93;
+  font-family: 'Open Sans', system-ui, sans-serif;
+  color: #555;
+  background: #fff;
+}
+
+.public-site h1,
+.public-site h2,
+.public-site h3,
+.public-site h4,
+.public-site h5,
+.public-site h6,
+.public-site .navbar-brand,
+.public-site .btn {
+  font-family: 'Jost', sans-serif;
+}
+
+.public-site h1,
+.public-site h2,
+.public-site .font-weight-bold {
+  font-weight: 700 !important;
+}
+
+.public-site h3,
+.public-site h4,
+.public-site .font-weight-semi-bold {
+  font-weight: 600 !important;
+}
+
+.public-site .text-primary {
+  color: var(--primary) !important;
+}
+
+.public-site .text-secondary {
+  color: var(--secondary) !important;
+}
+
+.public-site .bg-primary {
+  background-color: var(--primary) !important;
+}
+
+.public-site .bg-secondary {
+  background-color: var(--secondary) !important;
+}
+
+.public-site .bg-light {
+  background-color: var(--light) !important;
+}
+
+.public-site .bg-dark {
+  background-color: var(--dark) !important;
+}
+
+.public-site .border-primary {
+  border-color: var(--primary) !important;
+}
+
+.public-site .border-secondary {
+  border-color: var(--secondary) !important;
+}
+
+.public-site .btn {
+  font-weight: 600;
+  transition: 0.5s;
+}
+
+.public-site .btn-primary,
+.public-site .btn-secondary {
+  color: #fff;
+}
+
+.public-site .btn-primary {
+  background-color: var(--primary);
+  border-color: var(--primary);
+}
+
+.public-site .btn-primary:hover,
+.public-site .btn-primary:focus {
+  background: var(--secondary);
+  border-color: var(--secondary);
+  color: #fff;
+}
+
+.public-site .btn-secondary {
+  background-color: var(--secondary);
+  border-color: var(--secondary);
+}
+
+.public-site .btn-secondary:hover,
+.public-site .btn-secondary:focus {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.public-site .btn-outline-primary {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.public-site .btn-outline-primary:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.public-site .btn-lg-square {
+  width: 46px;
+  height: 46px;
+  padding-left: 0;
+  padding-right: 0;
+  text-align: center;
+}
+
+.public-site .back-to-top {
+  position: fixed;
+  right: 45px;
+  bottom: 45px;
+  z-index: 99;
+}
+
+.public-site .navbar-light .navbar-nav .nav-link {
+  font-family: 'Jost', sans-serif;
+  position: relative;
+  margin-left: 24px;
+  padding: 28px 0;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--dark);
+  outline: none;
+  transition: 0.5s;
+}
+
+.public-site .sticky-top.navbar-light .navbar-nav .nav-link {
+  padding: 20px 0;
+}
+
+.public-site .navbar-light .navbar-nav .nav-link:hover,
+.public-site .navbar-light .navbar-nav .nav-link.active {
+  color: var(--primary);
+}
+
+@media (min-width: 992px) {
+  .public-site .navbar-light .navbar-nav .nav-link::before {
+    position: absolute;
+    content: '';
+    width: 0;
+    height: 5px;
+    bottom: 0;
+    left: 50%;
+    background: var(--primary);
+    transition: 0.5s;
+  }
+
+  .public-site .navbar-light .navbar-nav .nav-link:hover::before,
+  .public-site .navbar-light .navbar-nav .nav-link.active::before {
+    width: 100%;
+    left: 0;
+  }
+
+  .public-site .navbar-light .navbar-nav .nav-link.nav-contact::before {
+    display: none;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .public-site .navbar-light .navbar-nav .nav-link {
+    margin-left: 0;
+    padding: 10px 0;
+  }
+}
+
+.public-site .carousel-caption {
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(18, 15, 45, 0.5);
+  z-index: 1;
+}
+
+@media (max-width: 576px) {
+  .public-site .carousel-caption h5 {
+    font-size: 14px;
+    font-weight: 500 !important;
+  }
+
+  .public-site .carousel-caption h1 {
+    font-size: 30px;
+    font-weight: 600 !important;
+  }
+}
+
+.public-site .carousel-control-prev,
+.public-site .carousel-control-next {
+  width: 10%;
+  z-index: 2;
+}
+
+.public-site .carousel-control-prev-icon,
+.public-site .carousel-control-next-icon {
+  width: 3rem;
+  height: 3rem;
+}
+
+.public-site .hero-header {
+  background: linear-gradient(rgba(18, 15, 45, 0.5), rgba(18, 15, 45, 0.5)),
+    url('/theme/img/carousel-1.jpg') top right no-repeat;
+  background-size: cover;
+}
+
+.public-site .service-item div {
+  z-index: 1;
+}
+
+.public-site .service-item div::after {
+  position: absolute;
+  content: '';
+  width: 0;
+  height: 100%;
+  top: 0;
+  left: 0;
+  border-radius: 2px 2px 0 0;
+  transition: 0.5s;
+  z-index: -1;
+}
+
+.public-site .service-item div:hover::after {
+  width: 100%;
+  background: var(--primary);
+}
+
+.public-site .service-item * {
+  transition: 0.5s;
+}
+
+.public-site .service-item:hover * {
+  color: var(--light) !important;
+}
+
+.public-site .bg-offer {
+  background: linear-gradient(rgba(18, 15, 45, 0.5), rgba(18, 15, 45, 0.5)),
+    url('/theme/img/carousel-2.jpg') top right no-repeat;
+  background-size: cover;
+}
+
+.public-site .pricing-plan {
+  margin-bottom: 2.5rem;
+}
+
+.public-site .testimonial-card .testimonial-text {
+  margin-top: -2.5rem;
+}
+
+.public-site .blog-date {
+  position: absolute;
+  width: 90px;
+  height: 65px;
+  top: 75px;
+  left: -25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  background: var(--secondary);
+}
+
+.public-site .blog-date::after {
+  position: absolute;
+  content: '';
+  width: 0;
+  height: 0;
+  top: -25px;
+  left: 0;
+  border: 13px solid;
+  border-color: transparent #d34351 #d34351 transparent;
+  z-index: -1;
+}
+
+.public-site .public-form-card {
+  background: #fff;
+  border: 0;
+  box-shadow: 0 0.5rem 1.5rem rgba(18, 15, 45, 0.08);
+}
+
+.public-site a.text-light:hover {
+  color: var(--primary) !important;
+}

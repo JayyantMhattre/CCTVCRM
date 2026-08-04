@@ -6,6 +6,7 @@ import { useApiError } from '@/shared/hooks/useApiError';
 import { useToast } from '@/shared/ui/toast/useToast';
 import { inquiriesApi } from '../inquiriesApi';
 import { PublicSeo } from '../PublicSeo';
+import { PublicPageHero } from '../components/PublicPageHero';
 
 export default function AmcInquiryPage() {
   const toast = useToast();
@@ -62,13 +63,20 @@ export default function AmcInquiryPage() {
         description="Enquire about annual maintenance contracts for your CCTV system."
         path={ROUTES.public.amcInquiry}
       />
-      <div className="container py-5">
-        <h1 className="h2 fw-semibold mb-3">AMC inquiry</h1>
-        <p className="text-muted mb-4">Share your site details and we will recommend a suitable AMC plan.</p>
+      <PublicPageHero title="AMC Inquiry" />
+      <div className="container-fluid py-5">
+        <div className="container">
+        <div className="text-center mx-auto mb-5" style={{ maxWidth: 600 }}>
+          <h5 className="text-primary text-uppercase" style={{ letterSpacing: 5 }}>
+            AMC
+          </h5>
+          <h1 className="display-5 mb-0">Share your site details</h1>
+          <p className="text-muted mt-3 mb-0">We will recommend a suitable annual maintenance plan.</p>
+        </div>
         <div className="row justify-content-center">
           <div className="col-lg-8">
-            <div className="card border-0 shadow-sm">
-              <div className="card-body p-4">
+            <div className="public-form-card card">
+              <div className="card-body p-4 p-md-5">
                 {submitted ? (
                   <AlertMessage message="AMC inquiry submitted — our team will follow up shortly." variant="success" />
                 ) : (
@@ -132,7 +140,7 @@ export default function AmcInquiryPage() {
                     {mutation.isError && (
                       <AlertMessage message={extractMessage(mutation.error)} variant="danger" />
                     )}
-                    <button type="submit" className="btn btn-primary mt-3" disabled={mutation.isPending}>
+                    <button type="submit" className="btn btn-primary py-3 px-5 mt-3" disabled={mutation.isPending}>
                       {mutation.isPending ? 'Submitting…' : 'Submit AMC inquiry'}
                     </button>
                   </form>
@@ -140,6 +148,7 @@ export default function AmcInquiryPage() {
               </div>
             </div>
           </div>
+        </div>
         </div>
       </div>
     </>

@@ -6,6 +6,7 @@ import { useApiError } from '@/shared/hooks/useApiError';
 import { useToast } from '@/shared/ui/toast/useToast';
 import { inquiriesApi } from '../inquiriesApi';
 import { PublicSeo } from '../PublicSeo';
+import { PublicPageHero } from '../components/PublicPageHero';
 
 export default function GetQuotePage() {
   const toast = useToast();
@@ -59,13 +60,20 @@ export default function GetQuotePage() {
         description="Request a CCTV installation or upgrade quote from Aarvii Technologies."
         path={ROUTES.public.getQuote}
       />
-      <div className="container py-5">
-        <h1 className="h2 fw-semibold mb-3">Get a quote</h1>
-        <p className="text-muted mb-4">Tell us about your site and we will prepare a tailored proposal.</p>
+      <PublicPageHero title="Get Quote" />
+      <div className="container-fluid py-5">
+        <div className="container">
+        <div className="text-center mx-auto mb-5" style={{ maxWidth: 600 }}>
+          <h5 className="text-primary text-uppercase" style={{ letterSpacing: 5 }}>
+            Quote
+          </h5>
+          <h1 className="display-5 mb-0">Tell us about your site</h1>
+          <p className="text-muted mt-3 mb-0">We will prepare a tailored CCTV proposal for you.</p>
+        </div>
         <div className="row justify-content-center">
           <div className="col-lg-8">
-            <div className="card border-0 shadow-sm">
-              <div className="card-body p-4">
+            <div className="public-form-card card">
+              <div className="card-body p-4 p-md-5">
                 {submitted ? (
                   <AlertMessage message="Quote request submitted — we will contact you soon." variant="success" />
                 ) : (
@@ -123,7 +131,7 @@ export default function GetQuotePage() {
                     {mutation.isError && (
                       <AlertMessage message={extractMessage(mutation.error)} variant="danger" />
                     )}
-                    <button type="submit" className="btn btn-primary mt-3" disabled={mutation.isPending}>
+                    <button type="submit" className="btn btn-primary py-3 px-5 mt-3" disabled={mutation.isPending}>
                       {mutation.isPending ? 'Submitting…' : 'Submit quote request'}
                     </button>
                   </form>
@@ -131,6 +139,7 @@ export default function GetQuotePage() {
               </div>
             </div>
           </div>
+        </div>
         </div>
       </div>
     </>

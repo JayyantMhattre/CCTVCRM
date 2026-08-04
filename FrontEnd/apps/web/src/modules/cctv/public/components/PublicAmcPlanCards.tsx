@@ -34,41 +34,51 @@ export function PublicAmcPlanCards({ variant = 'page' }: PublicAmcPlanCardsProps
   }
 
   return (
-    <div className="row g-4">
-      {plans.map((plan) => (
-        <div key={plan.id} className={variant === 'home' ? 'col-md-4' : 'col-lg-4'}>
-          <div className="card border-0 shadow-sm h-100">
-            <div className="card-body d-flex flex-column">
-              <div className="text-muted small mb-1">{plan.planCode}</div>
-              <h2 className={variant === 'home' ? 'h5 fw-semibold' : 'h5 fw-semibold'}>{plan.name}</h2>
-              <div className="badge bg-primary-subtle text-primary mb-2 align-self-start">
-                {plan.visitFrequencyPerYear} visit{plan.visitFrequencyPerYear !== 1 ? 's' : ''} / year
+    <div className="row g-5">
+      {plans.map((plan, index) => {
+        const featured = index === 1;
+        const borderClass = featured ? 'border-secondary' : 'border-primary';
+        const headerClass = featured ? 'bg-secondary' : 'bg-primary';
+        const buttonClass = featured ? 'btn-secondary' : 'btn-primary';
+
+        return (
+          <div key={plan.id} className="col-lg-4">
+            <div className={`position-relative border ${borderClass} rounded pricing-plan h-100`}>
+              <div className={`${headerClass} text-center pt-5 pb-4`}>
+                <h3 className="text-white">{plan.name}</h3>
+                <h1 className="display-6 text-white mb-0">
+                  <small className="align-top" style={{ fontSize: 18, lineHeight: '40px' }}>
+                    From{' '}
+                  </small>
+                  {plan.price.toLocaleString()}
+                </h1>
+                <div className="text-white-50 small mt-2">{plan.planCode}</div>
               </div>
-              {plan.description ? (
-                <p className="small text-muted">{plan.description}</p>
-              ) : null}
-              {plan.includedServices.length > 0 ? (
-                <ul className="small ps-3 flex-grow-1">
-                  {plan.includedServices.map((item) => (
-                    <li key={item}>{item}</li>
+              <div className="text-center py-5 px-3">
+                <p className="border-bottom border-light mb-2 pb-2">
+                  {plan.visitFrequencyPerYear} visit{plan.visitFrequencyPerYear !== 1 ? 's' : ''} / year
+                </p>
+                {(plan.includedServices.length > 0
+                  ? plan.includedServices
+                  : [plan.slaTerms, plan.description].filter(Boolean)
+                )
+                  .slice(0, 4)
+                  .map((item) => (
+                    <p key={item} className="border-bottom border-light mb-2 pb-2">
+                      {item}
+                    </p>
                   ))}
-                </ul>
-              ) : (
-                <p className="small text-muted flex-grow-1">{plan.slaTerms}</p>
-              )}
-              <div className="fw-semibold small mb-2">
-                From {plan.price.toLocaleString()}
               </div>
               <Link
                 to={ROUTES.public.amcInquiry}
-                className={`btn btn-outline-primary mt-auto${variant === 'home' ? ' btn-sm' : ''}`}
+                className={`btn ${buttonClass} py-2 px-4 position-absolute top-100 start-50 translate-middle`}
               >
-                {variant === 'home' ? 'Enquire' : 'AMC inquiry'}
+                {variant === 'home' ? 'Enquire' : 'AMC Inquiry'}
               </Link>
             </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
