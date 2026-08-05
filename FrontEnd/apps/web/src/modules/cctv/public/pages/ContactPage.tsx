@@ -26,13 +26,33 @@ export default function ContactPage() {
                   <i className="bi bi-geo-alt text-primary me-2" />
                   {PUBLIC_BRAND.address}
                 </p>
+                {PUBLIC_BRAND.emails.map((email) => (
+                  <p key={email} className="mb-3">
+                    <i className="bi bi-envelope-open text-primary me-2" />
+                    <a href={`mailto:${email}`} className="text-decoration-none text-body">
+                      {email}
+                    </a>
+                  </p>
+                ))}
                 <p className="mb-3">
-                  <i className="bi bi-envelope-open text-primary me-2" />
-                  {PUBLIC_BRAND.email}
+                  <i className="bi bi-telephone text-primary me-2" />
+                  <a
+                    href={`tel:${PUBLIC_BRAND.phone.replace(/\s/g, '')}`}
+                    className="text-decoration-none text-body"
+                  >
+                    {PUBLIC_BRAND.phone}
+                  </a>
                 </p>
                 <p className="mb-0">
-                  <i className="bi bi-telephone text-primary me-2" />
-                  {PUBLIC_BRAND.phone}
+                  <i className="bi bi-globe text-primary me-2" />
+                  <a
+                    href={PUBLIC_BRAND.websiteUrl}
+                    className="text-decoration-none text-body"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {PUBLIC_BRAND.website}
+                  </a>
                 </p>
               </div>
             </div>

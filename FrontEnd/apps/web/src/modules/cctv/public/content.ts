@@ -5,11 +5,16 @@
 export const PUBLIC_BRAND = {
   name: 'AARVII',
   nameAccent: 'VII',
-  legalName: 'Aarvii Technologies',
+  legalName: 'Aarvii Enterprises',
   tagline: 'Secure Your World with AARVII — professional CCTV security solutions, installation, and maintenance.',
-  phone: '+91 98765 43210',
-  email: 'info@aarvii.in',
-  address: 'Pune, Maharashtra, India',
+  phone: '+91 84250 90217',
+  /** Primary contact email shown in UI. */
+  email: 'aarvienterprises@outlook.com',
+  /** Additional contact emails. */
+  emails: ['aarvienterprises@outlook.com', 'gavatesuvarna04@gmail.com'] as const,
+  website: 'aarvii.in',
+  websiteUrl: 'https://aarvii.in',
+  address: 'B702, SM Vision, Plot no 166, Sector 9, Ulwe, Raigad 410206',
 } as const;
 
 export const PUBLIC_HERO_SLIDES = [
